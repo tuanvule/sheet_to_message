@@ -30,7 +30,7 @@
     .main_content {
         margin-left: 0;
         margin-top: 0;
-        padding: 2rem 1rem 2rem;
+        padding: 0;
     }
 
     .sidebar {
@@ -188,8 +188,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: 10px;
-        border-bottom: 2px solid #bdbdbd;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #ececec;
     }
 
     .notification_mobile_item-header-name {
@@ -198,16 +198,17 @@
     }
 
     .notification_mobile_item-header-category {
-        background-color: #f0e68c; /* light yellow */
+        background-color: #9ecfffff; /* light yellow */
         padding: 6px 10px;
         border-radius: 5px;
         font-size: 12px;
         font-weight: bold;
+        color: #666;
     }
 
     .notification_mobile_item-list {
         margin-bottom: 15px;
-        max-height: 100px;
+        max-height: 0px;
         overflow: hidden;
         will-change: contents;
         transition: max-height 0.5s linear;
@@ -223,7 +224,7 @@
         justify-content: space-between;
         margin: 5px 0;
         padding: 6px 0;
-        border-bottom: 2px solid #bdbdbd;
+        /* border-bottom: 2px solid #bdbdbd; */
         transition: 0.1s linear;
     }
 
@@ -232,8 +233,8 @@
     }
 
     .notification_mobile_item-item .value {
-        position: relative;
         font-weight: bold;
+        max-width: 60%;
     }
 
     .notification_mobile_item-item .value .default_value {
@@ -243,24 +244,17 @@
 
     .notification_mobile_item-item input[type="checkbox"]:checked ~ .value .default_value.need_extend ~ .extend_value{
         display: block;
+        color: #007AFF;
+        font-style: italic;
+    }
+
+    .notification_mobile_item-item input[type="checkbox"]:checked ~ .value .default_value.need_extend{
+        display: none;
     }
 
     .extend_value {
-        position: absolute;
-        right: 0;
         display: none;
-        width: 250px;
-        padding: 10px;
-        border-radius: 10px;
-        background-color: #fff;
-        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-        z-index: 1000;
-        /* user-select: none; */
-        animation: fadeIn 0.3s forwards;
-    }
-
-    .notification_mobile_item-item .value .default_value.need_extend{
-        text-decoration: underline;
+        color: #007AFF;
     }
 
     .notification-mobile-footer {
@@ -271,32 +265,14 @@
     .notification-mobile-footer-detail {
         display: block;
         text-align: center;
-        width: 48%;
-        padding: 10px;
-        border: 1px solid #007bff;
-        background-color: white;
+        padding: 11px;
         color: #007bff;
-        border-radius: 5px;
         cursor: pointer;
         font-weight: bold;
     }
-/* 
-    @media (hover: hover) {
-        a:hover { color: blue; }
-    }
-
-    .notification-mobile-footer-detail.active {
-        background-color: #007bff;
-        color: white;
-    } */
-
-    .notification-mobile-footer-detail.active {
-        background-color: #007bff;
-        color: white;
-    }
 
     .notification-mobile-footer-action {
-        width: 48%;
+        width: 34%;
         padding: 10px;
         border: 1px solid #ccc;
         background-color: white;
@@ -399,5 +375,8 @@
         overflow: scroll;
         box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
     }
+
+
+    /* mobile stored page */
 
 }

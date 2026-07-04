@@ -89,7 +89,6 @@ export class FirebaseAdminControler {
 
   public async createDocument(collection: string, data: any): Promise<string> {
     this.checkInitialization();
-
     try {
       const docRef = await this.db!.collection(collection).add({
         ...data

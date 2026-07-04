@@ -1,6 +1,6 @@
 import * as admin from 'firebase-admin';
 import { FirebaseAdminControler } from "./firebaseAdmin";
-import { SessionController } from "./sesionController";
+import { SessionController } from "./sessionController";
 import crypto from 'crypto';
 
 export interface Status {
@@ -59,7 +59,6 @@ export class AccountHandler {
             if(accounts.length === 0) return { isSuccess: false, userId: "", role: "", userName: "", memberName: ""}
 
             const account: StoredAccount = accounts[0];
-            // const sessionId = await sessionController.CreateSession(account.id, "member");
 
             return { isSuccess: true, userId: account.id, role: "member", userName: account.userName, memberName: memberName };
 

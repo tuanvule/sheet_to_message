@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style/popupNotification.css">
     <link rel="stylesheet" href="style/notification.css">
     <link rel="stylesheet" href="style/homePage.css">
+    <link rel="stylesheet" href="style/storedPage.css">
     <!-- <link rel="stylesheet" href="style/main.css"> -->
     <link rel="stylesheet" href="style/responsive.css">
     <!-- <link rel="stylesheet" href="style/responsive.css"> -->
@@ -21,39 +22,53 @@
 
   <input hidden type="checkbox" id="menu" value="">
 
+  <!-- thanh sidebar bên trái -->
   <div class="sidebar">
-    <div class="sidebar_pc">
-      <nav class="nav_pc">
-        <div class="sidebar_heading">
-          <label for="menu" class="menu_button"><i class="fa-solid fa-bars menu_icon-btn"></i></label>
-          <span class="sidebar_title">NHH Notify</span>
-        </div>
-        <ul class="sidebar_menu">
-          <li class="sidebar_item active" data-pagetype="homePage"><a href="#"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
-          <!-- <li><a href="#"><i class="fa-solid fa-chart-line"></i> Giới thiệu</a></li> -->
+    <nav class="nav_pc">
+      <div class="sidebar_heading">
+        <label for="menu" class="menu_button"><i class="fa-solid fa-bars menu_icon-btn"></i></label>
+        <span class="sidebar_title">NHH Notify</span>
+      </div>
+      <ul class="sidebar_menu">
+        <li class="sidebar_item active" data-pagetype="homePage"><a href="#"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+        <!-- <li><a href="#"><i class="fa-solid fa-chart-line"></i> Giới thiệu</a></li> -->
 
-          <li class="sidebar_item sidebar_parent notifications_parent" data-pagetype="notificationPage">
-            <a href="#" class="sidebar_toggle"><i class="fa-solid fa-bell"></i> Thông báo</a>
-            <ul class="sidebar_submenu notifications_submenu">
-              <!-- <li class="notifications_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>
-              <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 2</li>
-              <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li> -->
-            </ul>
-          </li>
+        <li class="sidebar_item sidebar_parent notifications_parent" data-pagetype="notificationPage">
+          <a href="#" class="sidebar_toggle"><i class="fa-solid fa-bell"></i> Thông báo</a>
+          <ul class="sidebar_submenu notifications_submenu">
+            <!-- <li class="notifications_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>
+            <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 2</li>
+            <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li> -->
+          </ul>
+        </li>
 
-          <li class="sidebar_item" data-pagetype="setting"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
-          <li class="sidebar_item"><a href="#"><i class="fa-solid fa-circle-question"></i> Trợ giúp</a></li>
-        </ul>
-      </nav>
-    </div>
+        <li class="sidebar_item sidebar_parent handled_notification_parent" data-pagetype="handledNotificationPage">
+          <a href="#" class="sidebar_toggle"><i class="fa-solid fa-bell"></i> Thông báo đã xử lý</a>
+          <ul class="sidebar_submenu handled_notification_submenu">
+            <!-- <li class="handled_notification_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 2</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
 
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
+
+            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li> -->
+
+          </ul>
+        </li>
+
+        <li class="sidebar_item " data-pagetype="setting"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li class="sidebar_item"><a href="#"><i class="fa-solid fa-circle-question"></i> Trợ giúp</a></li>
+      </ul>
+    </nav>
   </div>
 
-
-  <!-- navbar -->
+  <!-- thanh navbar phía trên  -->
   <div class="navbar">
     <div class="navbar_left">
-      <!-- Đã di chuyển nút menu và chữ sang sidebar_heading -->
       <label for="menu" class="menu_icon">
         <i class="fa-solid fa-bars menu_icon-btn"></i>
       </label>
@@ -73,8 +88,8 @@
     </div>
   </div>
 
+  <!-- phần nội dung chính, hiển thì các thông báo, đăng ký thông báo v.v -->
   <div class="main_content">
-
     <!-- hộp đăng ký nhận thông báo(notificaiton) -->
     <div class="page home_page active">
       <div class="register_box">
@@ -87,16 +102,14 @@
       </div>
     </div>
 
-
     <!-- render ra mấy cái thông báo nhận được -->
-    <div class="page notification_page">
+    <div class="page notification_page ">
       <h1 class="notification_title">Thông báo</h1>
       <div class="no_request_title hide">Chưa có thông báo nào</div>
       <div class="notifications_box">
         <div class="filter-container">
           <div class="top-bar">
             <h2>Bộ Lọc</h2>
-            <!-- <a href="#" class="reset-link">Reset All</a> -->
           </div>
 
           <div class="filter-bar">
@@ -118,13 +131,8 @@
             </div>
 
             <div class="filter-right">
-              <!-- <label>Search contacts</label> -->
               <br>
               <div class="search-group">
-                <!-- <div class="search-box">
-                  <span class="search-icon">🔍</span>
-                  <input type="text" placeholder="Search here..." />
-                </div> -->
                 <div class="sort-dropdown" id="sortSelect" tabindex="0">
                   <button class="sort-toggle">Sort by ▾</button>
                   <div class="sort-menu" id="sortMenu">
@@ -148,7 +156,7 @@
             </div> -->
           </div>
 
-
+          <!-- xử lý thông báo (đánh dâu hoàn thành / xóa) -->
           <div class="action-bar"><br>
             <h3 class="action-bar-title">Xử lý thông báo</h3>
             <br>
@@ -199,88 +207,133 @@
         
         <div class="notification_mobile">
 
-        </div>
-        
-        <!-- <div class="notification_mobile">
-          <div class="notification_mobile-header">
-            <div class="notification_mobile-header-name">essdfsdfsf</div>
-            <div class="notification_mobile-header-category">dsfsdfs</div>
-          </div>
-          <input hidden type="checkbox" id="detail_btn_1">
-          <ul class="notification_mobile-list">
-            <li class="notification_mobile-item">
-              <div class="notification_mobile-label">asdasddf</div>
-              <div class="notification_mobile-value">
-                <label for="value_btn-0" class="notification_mobile-value-default">dsfsfsef</label>
-                <input hidden type="checkbox" name="" id="value_btn-0">
-                <div class="notification_mobile-value-extended">eeeeee</div>
+          <!-- <div class="notification_mobile_item" data-checktype="none" data-id="CmATFPoD4GavyrEFdAF4">
+              <div class="notification_mobile_item-header">
+                  <div class="notification_mobile_item-header-name">Lê Tuấn Vũ đẹpt trai</div>
+                  <div class="notification_mobile_item-header-category">Máy chiếu</div>
               </div>
-            </li>
-  
-            <li class="notification_mobile-item">
-              <div class="notification_mobile-label">asdasddf</div>
-              <div class="notification_mobile-value">dsfsdfsdf</div>
-            </li>
-  
-            <li class="notification_mobile-item">
-              <div class="notification_mobile-label">asdasddf</div>
-              <div class="notification_mobile-value">dsfsdfsdf</div>
-            </li>
-  
-          </ul> 
-          <div class="notification-mobile-footer">
-            <label for="detail_btn_1" class="notification-mobile-footer-detail">Chi tiết</label>
-            <div class="notification-mobile-footer-ishandled">sdafsdf</div>
-          </div>
-        </div> -->
-
-         <!-- <div class="notification_mobile">
-            <div class="notification_mobile-header">
-              <div class="notification_mobile-header-name">user name</div>
-              <div class="notification_mobile-header-category">Hạng mục</div>
-            </div>
-            <input hidden type="checkbox" id="detail_btn_1">
-            <ul class="notification_mobile-list">
-              <li class="notification_mobile-item">
-                <div class="label">Plane ID</div>
-                <input hidden type="checkbox" name="" id="row_1">
-                <div tabindex="0" class="value">
-                  <label for="row_1" class="default_value need_extend">value</label>
-                  <div class="extend_value">value</div>
-                </div>
-              </li>
-              <li class="notification_mobile-item">
-                <div class="label">Offer Date</div>
-                <input hidden type="checkbox" name="" id="row_2">
-                <div tabindex="0" class="value">
-                  <label for="row_2" class="default_value">value2</label>
-                  <div class="extend_value"></div>
-                </div>
-              </li>
-              <li class="notification_mobile-item">
-                <div class="label">Pre-Approved</div>
-                <label class="value">Yes</label>
-              </li>
-              <li class="notification_mobile-item">
-                <div class="label">Expiration Date</div>
-                <label class="value">4/2/2021</label>
-              </li>
-              <li class="notification_mobile-item">
-                <div class="label">Expiration Date</div>
-                <label class="value">4/2/2021</label>
-              </li>
-              <li class="notification_mobile-item">
-                <div class="label">Expiration Date</div>
-                <label class="value">4/2/2021</label>
-              </li>
-            </ul>
-            <div class="notification-mobile-footer">
-              <label for="detail_btn_1" class="notification-mobile-footer-detail">Chi tiết</label>
-              <button class="notification-mobile-footer-ishandled">Chưa xử lý</button>
-            </div>
-        </div> -->
+              <input hidden="" type="checkbox" id="detail_btn_0">
+              <ul class="notification_mobile_item-list">
+                  <li class="notification_mobile_item-item">
+                      <div class="label">time</div>
+                      <label class="value">5 giờ trước</label>
+                  </li>
+              
+                  <li class="notification_mobile_item-item">
+                      <div class="label">ten</div>
+                      <input hidden="" type="checkbox" id="row_0_1">
+                      <div tabindex="0" class="value">
+                          <label for="row_0_1" class="default_value need_extend">Lê Tuấn Vũ đẹ...</label>
+                          <div class="extend_value">Lê Tuấn Vũ đẹpt trai</div>
+                      </div>
+                  </li>
+                  
+                  <... thêm nữa ..>
+                  
+              </ul>
+              <div class="notification-mobile-footer">
+                  <label for="detail_btn_0" class="notification-mobile-footer-detail">Chi tiết</label>
+                  <div class="notification-mobile-footer-action" data-checktype="none">đánh dấu</div>
+              </div>
+          </div> -->
+        </div>
       </div>
     </div>
+
+    <!-- render ra mấy cái thông báo đã xử lý (trừ mấy cái đã xóa) -->
+    <div class="page handled_notification_page">
+      <h1 class="handled_notification_title">Thông báo đã xử lý</h1>
+      <div class="handled_notification_no_request_title hide">Chưa có thông báo nào</div>
+      <div class="handled_notification_box">
+        <div class="handled_notification_filter-container">
+          <div class="handled_notification_top-bar">
+            <h2>Bộ Lọc</h2>
+          </div>
+
+          <div class="handled_notification_filter-bar">
+            <div class="handled_notification_filter-left"> 
+              <!-- tương tự như filter cho mobile -->
+            </div>
+
+            <div class="handled_notification_filter-right">
+              <br>
+              <div class="handled_notification_search-group">
+                <div class="handled_notification_sort-dropdown" id="handled_notification_sortSelect" tabindex="0">
+                  <button class="handled_notification_sort-toggle">Sort by ▾</button>
+                  <div class="handled_notification_sort-menu" id="handled_notification_sortMenu">
+                    <div class="handled_notification_sort-option selected" data-type="newest">mới nhất</div>
+                    <div class="handled_notification_sort-option" data-type="oldest">cũ nhất</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="handled_notification_filting-bar">
+            <span class="highlight">Filtering by:</span>
+            <!-- <div class="fiting-box">
+              <div class="filting_item">
+                Bàn học 
+                <i class="fa-solid fa-xmark"></i>
+              </div>
+            </div> -->
+          </div>
+
+          <!-- xử lý thông báo (đánh dâu hoàn thành / xóa) -->
+          <div class="action-bar"><br>
+            <h3 class="action-bar-title">Xử lý thông báo</h3>
+            <br>
+            <div class="action-bar_btn">
+              <div class="action-bar_btn-left">
+                <div class="handled_notification_delete_btn">Xóa</div>
+                <div class="handled_notification_delete_all_btn">Xóa tất cả</div>
+              </div>
+              <div class="action-bar_btn-right">
+                <div class="handled_notification_confirm_btn">Xác nhận</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="handled_notification_pc">
+          <table class="handled_notification_table">
+            <thead>
+              <tr>
+                  <th class="handled_notification_table-heading">Họ tên</th>
+                  <th class="handled_notification_table-heading">Lớp</th>
+                  <th class="handled_notification_table-heading">Thời gian</th>
+                  <th class="handled_notification_table-heading">Thiết bị</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="handled_notification_table-row">
+                <td>Nguyễn Văn A</td>
+                <td>10A8</td>
+                <td>25-12-2025</td>
+                <td>Bàn học Nghe bài Trình của HTH xong tôi ko thể nghe bài này theo cách bình thường đc :))). Nhưng ko thể phủ nhận bài này rất hay.</td>
+              </tr>
+              <tr class="handled_notification_table-row">
+                <td>Nguyễn Văn A</td>
+                <td>10A8</td>
+                <td>25-12-2025</td>
+                <td>Bàn học</td>
+              </tr>
+              <tr class="handled_notification_table-row">
+                <td>Nguyễn Văn A</td>
+                <td>10A8</td>
+                <td>25-12-2025</td>
+                <td>Bàn học</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="handled_notification_mobile">
+          <!-- tương tự như notification_mobile_item -->
+        </div>
+
+      </div>
+     
   </div>
 
   <!-- 
@@ -309,6 +362,7 @@
   <!-- <p>New version</p> -->
 </body>
 <script type="module" src="/script/renderFormRequestHandler.js"></script>
+<script type="module" src="/script/renderFormRequestHandler.js"></script>
 <script type="module" src="main.js"></script>
 
 <script type="module">
@@ -328,10 +382,10 @@
     measurementId: "G-H2C489G50C"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const messaging = getMessaging(app);
   const accessToken = localStorage.getItem("accessToken")
+
   async function sendTokenToServer(token) {
     try {
         const response = await fetch('/api/register-token', {
@@ -343,110 +397,70 @@
             },
             body: JSON.stringify({ token, type: "firebase" })
         });
-        console.log(response)
+        
         if(response.status === 403) {
           popupNotification.ShowGetPermSatus("failWithoughtAccount")
         } else {
           popupNotification.ShowGetPermSatus("success", token)
         }
-        // const data = await response.json();
-        // popupNotification.ShowGetPermSatus("success", token)
-        // console.log('Token registered:', data);
     } catch (error) {
         console.error('Error registering token:', error);
         popupNotification.ShowGetPermSatus("fail")
     }
-}
+  }
 
 (async() => {
   let issup = await isSupported();
   const fcmElement = document.getElementById('fcm-tok');
   const iconElement = document.getElementById('support-icon');
-  function isIos() {
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  }
 
-  function isSafari() {
-    return /Safari/i.test(navigator.userAgent) && !/Chrome/i.test(navigator.userAgent);
-  }
-  function isInStandaloneMode() {
-    return window.matchMedia('(display-mode: standalone)').matches;
-  }
+  function isIos() { return /iPhone|iPad|iPod/i.test(navigator.userAgent); }
+
   if(isIos() && !issup){
-    fcmElement.innerHTML = `
-      <div class="support-message support-no"> 
-        Ghi nhận thiết bị đang truy cập là iOS (iPhone, iPad). Xin vui lòng cài đặt ứng dụng ở chế độ PWA (Chia sẻ -> Thêm vào màn hình chính [Add to Home Screen])
-      </div>
-    `;
+    fcmElement.innerHTML = `<div class="support-message support-no">Ghi nhận thiết bị đang truy cập là iOS. Xin vui lòng cài đặt ứng dụng ở chế độ PWA (Chia sẻ -> Thêm vào màn hình chính).</div>`;
     iconElement.innerHTML = '<i class="fa-solid fa-xmark cross-icon"></i>';
     document.querySelector('.check_is_support').classList.add('not-supported');
-  }else{
+  } else {
     if(issup) {
-      fcmElement.innerHTML = `
-        <div class="support-message support-yes"> 
-          Đây là thiết bị được hỗ trợ đầy đủ các tính năng. Hãy sử dụng "Lấy thông tin thiết bị" để lấy dữ liệu
-        </div>
-      `;
+      fcmElement.innerHTML = `<div class="support-message support-yes">Đây là thiết bị được hỗ trợ đầy đủ các tính năng. Hãy sử dụng "Lấy thông tin thiết bị" để lấy dữ liệu.</div>`;
       iconElement.innerHTML = '<i class="fa-solid fa-check check-icon"></i>';
       document.querySelector('.check_is_support').classList.add('supported');
     } else {
-      fcmElement.innerHTML = `
-        <div class="support-message support-no"> 
-          Thiết bị này không được hỗ trợ đầy đủ các tính năng. Xin tham khảo thêm "Tài liệu hướng dẫn"
-        </div>
-      `;
+      fcmElement.innerHTML = `<div class="support-message support-no">Thiết bị này không được hỗ trợ đầy đủ các tính năng. Xin tham khảo thêm "Tài liệu hướng dẫn".</div>`;
       iconElement.innerHTML = '<i class="fa-solid fa-xmark cross-icon"></i>';
       document.querySelector('.check_is_support').classList.add('not-supported');
     }
-}
+  }
 })();
+
   document.getElementById('fcm-tok').innerText = `Đang chờ kiểm định thiết bị`;
+
   async function getPerm(e) {
     Notification.requestPermission().then(async (permission) => {
       popupNotification.Init("getPerm")
       popupNotification.ShowGetPermSatus("loading")
       if (permission === 'granted') {
-           
-            console.log('Notification permission granted.');
             const token = await getToken(messaging,{
-                // vapidKey: 'BIkFyecCRIPZhZdynwDFni7NpX9Xm5tmx3rqaMMJhGfx29zcuo0q2qY5OhHCV7mQtS1egWywxXU1sr47gvHDjtg',
                 vapidKey: 'BH9ouLpd1zch1a9LO9sWZDrTDQXmUbusr79UGPK_Wkvd21ERtYFNK17xSMVTm3-tZPI5X7mshLpiXS8aiWQtugw',
-                // serviceWorkerRegistration: await navigator.serviceWorker.register('./firebase-messaging-sw.js')
             });
-            console.log('FCM Token:', token);
-
-            //send token back to server
             sendTokenToServer(token)
-
-      }
-      else{
+      } else {
         popupNotification.ShowGetPermSatus("failWithNoNotifiPerm")
-          // arlet("Hệ thống không được hỗ trợ nếu không được cấp quyền thông báo, xin hãy bật quyền")
       }
-
     })
   }
   document.getElementById("btn-getPerm").addEventListener("click", getPerm)
 
-  // document.querySelector(".popupNotification_exit").addEventListener("click", async (e)=> {
-  //   // e.preventDefault()
-  //   popupNotification.Exit()
-  // })
-
-// Add this after initializing messaging
-onMessage(messaging, (payload) => {
-  console.log('Message received in foreground:', payload);
-  
-  // Display notification manually when app is in foreground
-  if (Notification.permission === 'granted') {
-    const notificationTitle = payload.notification.title || 'New Message';
-    const notificationOptions = {
-      body: payload.notification?.body || '',
-      icon: '/nhh512.png' // Use your icon
-    };
-    new Notification(notificationTitle, notificationOptions);
-  }
-});
+  onMessage(messaging, (payload) => {
+    if (Notification.permission === 'granted') {
+      const notificationTitle = payload.notification.title || 'New Message';
+      const notificationOptions = {
+        body: payload.notification?.body || '',
+        icon: '/nhh512.png' 
+      };
+      new Notification(notificationTitle, notificationOptions);
+    }
+  });
 
 </script>
 </html>

@@ -48,27 +48,38 @@ export async function fetchWithAuth(url, options = { method: "GET"}) {
   return res;
 }
 
-export function TimeAgoUTC(inputDateStr) {
+export const TimeAgoUTC = (dateInput) => {
+  if (!dateInput) return 'N/A';
+
+  let past;
+
+  // Trường hợp 1: Nếu là Object Timestamp của Firestore {_seconds, _nanoseconds}
+  if (dateInput._seconds !== undefined) {
+    past = new Date(dateInput._seconds * 1000);
+  } 
+  // Trường hợp 2: Nếu là chuỗi string hoặc đối tượng Date
+  else {
+    past = new Date(dateInput);
+  }
+
   const now = new Date();
-  const past = new Date(inputDateStr);
+  const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
 
-  // Chuyển cả 2 về milliseconds UTC
-  const diffMs = now.getTime() - past.getTime();
+  if (diffInSeconds < 60) return `${diffInSeconds} giây trước`;
+  
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) return `${diffInMinutes} phút trước`;
+  
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `${diffInHours} giờ trước`;
 
-  const diffSec = Math.floor(diffMs / 1000);
-  const diffMin = Math.floor(diffSec / 60);
-  const diffHour = Math.floor(diffMin / 60);
-  const diffDay = Math.floor(diffHour / 24);
-  const diffMonth = Math.floor(diffDay / 30);
-  const diffYear = Math.floor(diffDay / 365);
-
-  if (diffSec < 60) return "mới đây";
-  if (diffMin < 60) return `${diffMin} phút trước`;
-  if (diffHour < 24) return `${diffHour} giờ trước`;
-  if (diffDay < 30) return `${diffDay} ngày trước`;
-  if (diffMonth < 12) return `${diffMonth} tháng trước`;
-  return `${diffYear} năm trước`;
-}
+  // Định dạng ngày/tháng/năm cho mốc thời gian cũ hơn 24h
+  const day = past.getDate().toString().padStart(2, '0');
+  const month = (past.getMonth() + 1).toString().padStart(2, '0');
+  const year = past.getFullYear();
+  
+  return `${day}/${month}/${year}`;
+};
 
 export function ParseDateTime(str) {
   // const [datePart, timePart] = str.split(' ');

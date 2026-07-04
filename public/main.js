@@ -1,11 +1,13 @@
 import { popupNotification } from "./script/popupNotification.js";
 import { RenderFormRequestHandler } from "./script/renderFormRequestHandler.js";
+import { RenderHandledFormRequestHandler } from "./script/renderStoredRequestHandler.js";
 import { fetchWithAuth } from "./script/uti/func.js";
 
 const $ = document.querySelector.bind(document)
 const $$ = document.querySelectorAll.bind(document)
 
 const renderFormRequestHandler = new RenderFormRequestHandler()
+const renderStoredRequestHandler = new RenderHandledFormRequestHandler()
 
 const login_btn = $(".navbar_btns-login")
 const logout_btn = $(".navbar_btns-logout")
@@ -20,8 +22,8 @@ const signup_btn = $(".navbar_btns-signup")
 
   // var payload = {
   //   info: {
-  //     rowData: {},
-  //     headerData: {},
+  //     rowData: [],
+  //     headerData: [],
   //   },
   //   formId: "NHHForm_1",
   // };
@@ -55,6 +57,12 @@ const signup_btn = $(".navbar_btns-signup")
 //   popupNotification.Fail(data.message)
 // }
 // navigator.setAppBadge(10);
+
+function Init() {
+  renderFormRequestHandler.Init(Init);
+  renderStoredRequestHandler.Init(Init);
+}
+
 let userState = null
 const res = await fetchWithAuth("/api/verify_token")
 if(res.status === 200) {
@@ -63,7 +71,7 @@ if(res.status === 200) {
     login_btn.style.display = "none";
     signup_btn.style.display = "none";
     logout_btn.style.display = "block";
-    renderFormRequestHandler.Init()
+    Init()
   } else {
     login_btn.style.display = "block";
     signup_btn.style.display = "none";
@@ -77,14 +85,17 @@ logout_btn.onclick = () => {
   popupNotification.ShowYesNoNotification("Phiên đăng nhập của bạn sẽ bị xóa, bạn có chắc muốn đăng xuất chứ", async () => {
     localStorage.removeItem("accessToken")
     await fetchWithAuth("/api/logout")
+    localStorage.removeItem("memberName")
+    localStorage.removeItem("accessToken")
     login_btn.style.display = "block";
-    // signup_btn.style.display = "block";
     logout_btn.style.display = "none";
+    window.location.href = "/login"
   })
 }
 
 const HomePage = $(".home_page")
-const NomenotificationPage = $(".notification_page")
+const NotificationPage = $(".notification_page")
+const HandledNotificationPage = $(".handled_notification_page")
 const AllPage = $$(".page")
 
 function checkUserState() {
@@ -108,7 +119,13 @@ function HandleChangeMainContent(type) {
     case "notificationPage":
         if(!checkUserState()) break
         AllPage.forEach(page => page.classList.remove("active"))
-        NomenotificationPage.classList.add("active")
+        NotificationPage.classList.add("active")
+      break
+
+    case "handledNotificationPage":
+        if(!checkUserState()) break
+        AllPage.forEach(page => page.classList.remove("active"))
+        HandledNotificationPage.classList.add("active")
       break
 
     case "setting":
@@ -132,7 +149,6 @@ sidebar_menu_items.forEach(ele => {
   ele.onclick = () => {
     sidebar_menu_items.forEach(e => e.classList.remove("active"))
     ele.classList.add("active")
-    console.dir(ele)
     HandleChangeMainContent(ele.dataset.pagetype)
   }
 })

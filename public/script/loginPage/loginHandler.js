@@ -293,15 +293,20 @@ function handleLoginAsMember(event) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                joinCode
+                joinCode,
+                memberName: document.getElementById('joinName').value.trim()
             })
         })
         .then(res => res.json())
         .then((res) => {
             if(res.status.isSuccess) {
                 localStorage.setItem("accessToken", res.accessToken)
+                localStorage.setItem("memberName", document.getElementById('joinName').value.trim())
+                alert('Tham gia thành công!');
+                window.location.href = "/"
+            } else {
+                alert('Mã mời không hợp lệ!\nvui lòng thử lại');
             }
-            alert('Tham gia thành công!');
         })
         .catch(err => {
             alert('Mã mời không hợp lệ!\nvui lòng thử lại');

@@ -28,6 +28,11 @@ export const popupNotification = {
                 this.no_btn = $(".popupNotification_decision_box-no")
                 this.yes_btn = $(".popupNotification_decision_box-yes")
                 break
+            case "NOTE":
+                this.text_input = $(".text-input")
+                this.btn_save = $(".btn-save")
+                this.btn_cancel = $(".btn-cancel")
+                break;
             default:
                 this.popupNotification_result = $(".popupNotification_result")
                 break;
@@ -238,15 +243,89 @@ export const popupNotification = {
 
     },
 
+    AddNoteActionThemplate() {
+        // Container chính
+        const container = document.createElement('div');
+        container.className = 'popupNotification';
+
+        /* * Nút thực hiện hành động chính đã bị comment trong file gốc
+        * Nên ở đây sẽ KHÔNG render thẻ button này nữa.
+        */
+
+        // Box hiển thị kết quả (Ẩn mặc định)
+        const resultBox = document.createElement('div');
+        resultBox.className = 'result-box';
+
+        const resultLabel = document.createElement('div');
+        resultLabel.style.fontWeight = 'bold';
+        resultLabel.textContent = 'Ghi chú của bạn:';
+        
+        const finalNote = document.createElement('div');
+        finalNote.className = 'final-note-text';
+
+        resultBox.appendChild(resultLabel);
+        resultBox.appendChild(finalNote);
+        container.appendChild(resultBox);
+
+        // MODAL OVERLAY
+        const modalOverlay = document.createElement('div');
+        modalOverlay.className = 'modal-overlay';
+
+        // MODAL CONTENT
+        const modalContent = document.createElement('div');
+        modalContent.className = 'modal-content';
+
+        const modalTitle = document.createElement('div');
+        modalTitle.className = 'modal-title';
+        modalTitle.textContent = 'Nhập ghi chú xử lý';
+
+        const textInput = document.createElement('textarea');
+        textInput.className = 'text-input';
+        textInput.id = 'text-input';
+        textInput.placeholder = 'Nhập nội dung tại đây...';
+        textInput.rows = 4;
+
+        // MODAL BUTTONS
+        const modalButtons = document.createElement('div');
+        modalButtons.className = 'modal-buttons';
+
+        const btnCancel = document.createElement('button');
+        btnCancel.className = 'btn btn-cancel popupNotification_exit';
+        btnCancel.textContent = 'Hủy';
+
+        const btnSave = document.createElement('button');
+        btnSave.className = 'btn btn-save';
+        
+        const textSave = document.createElement('span');
+        textSave.style.color = '#fff';
+        textSave.style.fontWeight = 'bold';
+        textSave.textContent = 'Lưu ghi chú';
+        btnSave.appendChild(textSave);
+
+        // Gộp các thành phần lại
+        modalButtons.appendChild(btnCancel);
+        modalButtons.appendChild(btnSave);
+
+        modalContent.appendChild(modalTitle);
+        modalContent.appendChild(textInput);
+        modalContent.appendChild(modalButtons);
+
+        modalOverlay.appendChild(modalContent);
+        container.appendChild(modalOverlay);
+
+        document.body.appendChild(container);
+    },
+
     Init(type) {
         switch(type) {
             case "getPerm":
                 this.AddGetPermNotificationThemplate()
-                this.GetElement("getPerm")
                 break
             case "YESNO":
                 this.AddYESNONotificationThemplate()
-                this.GetElement("YESNO")
+                break
+            case "NOTE":
+                this.AddNoteActionThemplate()
                 break
             default: 
                 this.AddDefaultNotificationThemplate()
@@ -290,6 +369,17 @@ export const popupNotification = {
             callbackIfOK()
             this.Exit()
         }
+    },
+
+    ShowNoteActionModal(callbackIfSave) {
+
+        this.text_input.value = ""; // Reset giá trị input
+
+        this.btn_save.onclick = () => {
+            const noteContent = this.text_input.value;
+            callbackIfSave(noteContent);
+            this.Exit()
+        };
     },
 
     ShowMessage(mes) {

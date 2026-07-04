@@ -450,20 +450,6 @@ body {
   background: rgba(67, 195, 66, 0.5); /* Màu nền khi hover */
 }
 
-/* .action-link {
-  color: #003366;
-  text-decoration: none;
-  margin-right: 0.7em;
-  font-weight: 500;
-  transition: color 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2em;
-}
-.action-link:hover {
-  color: #0056b3;
-  text-decoration: underline;
-} */
 /* Navbar */
 .navbar {
   /* display: flex; */
@@ -476,8 +462,7 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: fixed;
   top: 0;
-  left: 198px; /* Đẩy navbar sang trái 100px so với sidebar 250px -> còn 150px */
-  /* width: calc(100% - 250px); Điều chỉnh chiều rộng cho phù hợp */
+  left: 198px; 
   width: 100%;
   z-index: 1050;
 }
@@ -652,8 +637,9 @@ body {
 }
 
 .sidebar_submenu {
-  /* max-height: 0; */
-  overflow: hidden;
+  max-height: 30vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
   transition: max-height 0.3s cubic-bezier(.4,0,.2,1);
   background: none;
   border-radius: 6px;
@@ -876,3 +862,31 @@ body {
   padding-top: 28px;
   font-size: 3rem;
 } */
+
+
+
+/* Tùy chỉnh thanh cuộn cho toàn bộ trang hoặc các vùng có scroll như Sidebar */
+/* Áp dụng cho các trình duyệt dựa trên Webkit (Chrome, Edge, Safari, Opera) */
+
+::-webkit-scrollbar {
+  width: 6px;               /* Độ rộng của thanh cuộn dọc */
+  height: 6px;              /* Độ cao của thanh cuộn ngang (nếu có) */
+}
+
+/* Vùng nền của thanh cuộn (Track) */
+::-webkit-scrollbar-track {
+  background-color: rgba(88, 157, 255, 0.3);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  /* Thay vì màu xanh, ta dùng màu trắng mờ (opacity 30%) để nổi bật trên nền sidebar xanh */
+  background: rgba(255, 255, 255, 0.3); 
+  border-radius: 20px;
+  border: 2px solid transparent; /* Tạo khoảng trống nhỏ xung quanh */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  /* Khi rê chuột vào thì thanh cuộn sáng trắng lên rõ hơn */
+  background: rgba(255, 255, 255, 0.6); 
+}

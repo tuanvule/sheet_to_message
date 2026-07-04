@@ -130,3 +130,117 @@
 .spacing {
     height: 40px;
 }
+
+/* note action css */
+/* Container mặc định của web không tự căn giữa như React Native, ta cần mô phỏng lại flex: 1 */
+/* .container {
+    position: absolute;
+    z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  min-height: 100vh;
+  min-width: 100vw;
+  box-sizing: border-box;
+  font-family: sans-serif;
+} */
+
+/* Các nút bấm cơ bản */
+.main-btn {
+  background-color: #007bff;
+  padding: 15px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+/* Modal Overlay: Làm mờ nền phía sau */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Modal Content: Khung trắng chứa nội dung */
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  width: 85%;
+  max-width: 400px; /* Thêm max-width để không bị quá to trên màn máy tính */
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* Khung nhập liệu (Textarea thay cho TextInput multiline) */
+.text-input {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  height: 100px;
+  background-color: #f9f9f9;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* Khu vực 2 nút Hủy và Lưu */
+.modal-buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-cancel {
+  background-color: #eee;
+  color: #000;
+}
+
+.btn-save {
+  background-color: #28a745;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* Hộp hiển thị kết quả đã lưu */
+.result-box {
+  margin-top: 30px;
+  padding: 15px;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+}
