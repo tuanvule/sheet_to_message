@@ -41,6 +41,7 @@ export class RenderFormRequestHandler {
         try {
             const res = await fetchWithAuth("/api/get-form-request");
             const data = await res.json();
+            console.log(data)
             if(res.status !== 500) {
                 this.form_configs = data.formConfig
                 this.data = data;

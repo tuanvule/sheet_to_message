@@ -147,12 +147,6 @@ function handleLogin(event) {
             alert('Đăng nhập chưa thành công!\nvui lòng thử lại');
         })
         .finally(() => submitBtn.classList.remove('loading'))
-
-        // setTimeout(() => {
-            
-        //     // Redirect logic here
-        //     // window.location.href = '/dashboard';
-        // }, 2000);
     }
 }
 

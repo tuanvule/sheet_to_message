@@ -77,6 +77,7 @@ if(res.status === 200) {
     signup_btn.style.display = "none";
     // signup_btn.style.display = "block";
     logout_btn.style.display = "none";
+    window.location.href = "/login"
   }
 }
 

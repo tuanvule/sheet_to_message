@@ -2,19 +2,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>NHH Notify</title>
-    <link rel="manifest" href="/manifest.json"> 
-    <link rel="icon" href="nhh512.png" type="image/png"> 
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="style/popupNotification.css">
-    <link rel="stylesheet" href="style/notification.css">
-    <link rel="stylesheet" href="style/homePage.css">
-    <link rel="stylesheet" href="style/storedPage.css">
-    <!-- <link rel="stylesheet" href="style/main.css"> -->
-    <link rel="stylesheet" href="style/responsive.css">
-    <!-- <link rel="stylesheet" href="style/responsive.css"> -->
+  <title>NHH Notify</title>
+  <link rel="manifest" href="/manifest.json"> 
+  <link rel="icon" href="nhh512.png" type="image/png"> 
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="style/popupNotification.css">
+  <link rel="stylesheet" href="style/notification.css">
+  <link rel="stylesheet" href="style/homePage.css">
+  <link rel="stylesheet" href="style/storedPage.css">
+  <link rel="stylesheet" href="style/responsive.css">
 </head>
 <body>
   <script src="https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js" type="module"></script>
@@ -31,32 +29,18 @@
       </div>
       <ul class="sidebar_menu">
         <li class="sidebar_item active" data-pagetype="homePage"><a href="#"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
-        <!-- <li><a href="#"><i class="fa-solid fa-chart-line"></i> Giới thiệu</a></li> -->
 
         <li class="sidebar_item sidebar_parent notifications_parent" data-pagetype="notificationPage">
           <a href="#" class="sidebar_toggle"><i class="fa-solid fa-bell"></i> Thông báo</a>
           <ul class="sidebar_submenu notifications_submenu">
-            <!-- <li class="notifications_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>
-            <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 2</li>
-            <li class="notifications_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li> -->
+            <!-- <li class="notifications_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>-->
           </ul>
         </li>
 
         <li class="sidebar_item sidebar_parent handled_notification_parent" data-pagetype="handledNotificationPage">
           <a href="#" class="sidebar_toggle"><i class="fa-solid fa-bell"></i> Thông báo đã xử lý</a>
           <ul class="sidebar_submenu handled_notification_submenu">
-            <!-- <li class="handled_notification_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 2</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li>
-
-            <li class="handled_notification_submenu_item"><i class="fa-solid fa-file-lines"></i> GGForm 3</li> -->
-
+            <!-- <li class="handled_notification_submenu_item active"><i class="fa-solid fa-file-lines"></i> GGForm 1</li>-->
           </ul>
         </li>
 
@@ -84,7 +68,7 @@
         <div class="navbar_btns-signup" style="display: none;">Sign up</div>
         <a href="/login" class="navbar_btns-login">Login</a>
       </div>
-      <img class="profile_avatar" src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile">
+      <!-- <img class="profile_avatar" src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile"> -->
     </div>
   </div>
 
@@ -136,8 +120,6 @@
                 <div class="sort-dropdown" id="sortSelect" tabindex="0">
                   <button class="sort-toggle">Sort by ▾</button>
                   <div class="sort-menu" id="sortMenu">
-                    <!-- <div class="sort-option">Name (A/Z)</div>
-                    <div class="sort-option">Name (Z/A)</div> -->
                     <div class="sort-option selected" data-type="newest">mới nhất</div>
                     <div class="sort-option" data-type="oldest">cũ nhất</div>
                   </div>
@@ -148,12 +130,6 @@
 
           <div class="filting-bar">
             <span class="highlight">Filtering by:</span>
-            <!-- <div class="fiting-box">
-              <div class="filting_item">
-                Bàn học 
-                <i class="fa-solid fa-xmark"></i>
-              </div>
-            </div> -->
           </div>
 
           <!-- xử lý thông báo (đánh dâu hoàn thành / xóa) -->
@@ -173,6 +149,7 @@
         </div>
 
         <div class="notification_pc">
+          <!-- Mẫu cho một cái table chứa thông báo -->
           <!-- <table class="notification_table">
             <thead>
               <tr>
@@ -206,7 +183,7 @@
         </div>
         
         <div class="notification_mobile">
-
+          <!-- Mẫu cho một cái thẻ thông báo -->
           <!-- <div class="notification_mobile_item" data-checktype="none" data-id="CmATFPoD4GavyrEFdAF4">
               <div class="notification_mobile_item-header">
                   <div class="notification_mobile_item-header-name">Lê Tuấn Vũ đẹpt trai</div>
@@ -271,12 +248,6 @@
 
           <div class="handled_notification_filting-bar">
             <span class="highlight">Filtering by:</span>
-            <!-- <div class="fiting-box">
-              <div class="filting_item">
-                Bàn học 
-                <i class="fa-solid fa-xmark"></i>
-              </div>
-            </div> -->
           </div>
 
           <!-- xử lý thông báo (đánh dâu hoàn thành / xóa) -->
@@ -296,36 +267,7 @@
         </div>
 
         <div class="handled_notification_pc">
-          <table class="handled_notification_table">
-            <thead>
-              <tr>
-                  <th class="handled_notification_table-heading">Họ tên</th>
-                  <th class="handled_notification_table-heading">Lớp</th>
-                  <th class="handled_notification_table-heading">Thời gian</th>
-                  <th class="handled_notification_table-heading">Thiết bị</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="handled_notification_table-row">
-                <td>Nguyễn Văn A</td>
-                <td>10A8</td>
-                <td>25-12-2025</td>
-                <td>Bàn học Nghe bài Trình của HTH xong tôi ko thể nghe bài này theo cách bình thường đc :))). Nhưng ko thể phủ nhận bài này rất hay.</td>
-              </tr>
-              <tr class="handled_notification_table-row">
-                <td>Nguyễn Văn A</td>
-                <td>10A8</td>
-                <td>25-12-2025</td>
-                <td>Bàn học</td>
-              </tr>
-              <tr class="handled_notification_table-row">
-                <td>Nguyễn Văn A</td>
-                <td>10A8</td>
-                <td>25-12-2025</td>
-                <td>Bàn học</td>
-              </tr>
-            </tbody>
-          </table>
+          <!-- tương tự như notification_pc -->
         </div>
 
         <div class="handled_notification_mobile">
@@ -388,50 +330,50 @@
 
   async function sendTokenToServer(token) {
     try {
-        const response = await fetch('/api/register-token', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${accessToken}`,
-                credentials: "include",
-            },
-            body: JSON.stringify({ token, type: "firebase" })
-        });
-        
-        if(response.status === 403) {
-          popupNotification.ShowGetPermSatus("failWithoughtAccount")
-        } else {
-          popupNotification.ShowGetPermSatus("success", token)
-        }
+      const response = await fetch('/api/register-token', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+              credentials: "include",
+          },
+          body: JSON.stringify({ token, type: "firebase" })
+      });
+      
+      if(response.status === 403) {
+        popupNotification.ShowGetPermSatus("failWithoughtAccount")
+      } else {
+        popupNotification.ShowGetPermSatus("success", token)
+      }
     } catch (error) {
-        console.error('Error registering token:', error);
-        popupNotification.ShowGetPermSatus("fail")
+      console.error('Error registering token:', error);
+      popupNotification.ShowGetPermSatus("fail")
     }
   }
 
-(async() => {
-  let issup = await isSupported();
-  const fcmElement = document.getElementById('fcm-tok');
-  const iconElement = document.getElementById('support-icon');
+  (async() => {
+    let issup = await isSupported();
+    const fcmElement = document.getElementById('fcm-tok');
+    const iconElement = document.getElementById('support-icon');
 
-  function isIos() { return /iPhone|iPad|iPod/i.test(navigator.userAgent); }
+    function isIos() { return /iPhone|iPad|iPod/i.test(navigator.userAgent); }
 
-  if(isIos() && !issup){
-    fcmElement.innerHTML = `<div class="support-message support-no">Ghi nhận thiết bị đang truy cập là iOS. Xin vui lòng cài đặt ứng dụng ở chế độ PWA (Chia sẻ -> Thêm vào màn hình chính).</div>`;
-    iconElement.innerHTML = '<i class="fa-solid fa-xmark cross-icon"></i>';
-    document.querySelector('.check_is_support').classList.add('not-supported');
-  } else {
-    if(issup) {
-      fcmElement.innerHTML = `<div class="support-message support-yes">Đây là thiết bị được hỗ trợ đầy đủ các tính năng. Hãy sử dụng "Lấy thông tin thiết bị" để lấy dữ liệu.</div>`;
-      iconElement.innerHTML = '<i class="fa-solid fa-check check-icon"></i>';
-      document.querySelector('.check_is_support').classList.add('supported');
-    } else {
-      fcmElement.innerHTML = `<div class="support-message support-no">Thiết bị này không được hỗ trợ đầy đủ các tính năng. Xin tham khảo thêm "Tài liệu hướng dẫn".</div>`;
+    if(isIos() && !issup){
+      fcmElement.innerHTML = `<div class="support-message support-no">Ghi nhận thiết bị đang truy cập là iOS. Xin vui lòng cài đặt ứng dụng ở chế độ PWA (Chia sẻ -> Thêm vào màn hình chính).</div>`;
       iconElement.innerHTML = '<i class="fa-solid fa-xmark cross-icon"></i>';
       document.querySelector('.check_is_support').classList.add('not-supported');
+    } else {
+      if(issup) {
+        fcmElement.innerHTML = `<div class="support-message support-yes">Đây là thiết bị được hỗ trợ đầy đủ các tính năng. Hãy sử dụng "Lấy thông tin thiết bị" để lấy dữ liệu.</div>`;
+        iconElement.innerHTML = '<i class="fa-solid fa-check check-icon"></i>';
+        document.querySelector('.check_is_support').classList.add('supported');
+      } else {
+        fcmElement.innerHTML = `<div class="support-message support-no">Thiết bị này không được hỗ trợ đầy đủ các tính năng. Xin tham khảo thêm "Tài liệu hướng dẫn".</div>`;
+        iconElement.innerHTML = '<i class="fa-solid fa-xmark cross-icon"></i>';
+        document.querySelector('.check_is_support').classList.add('not-supported');
+      }
     }
-  }
-})();
+  })();
 
   document.getElementById('fcm-tok').innerText = `Đang chờ kiểm định thiết bị`;
 

@@ -38,7 +38,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 const formRequestHandler: FormRequestHandler = new FormRequestHandler();
 const securityCheck = new SecurityCheck();
 const accountHandler = new AccountHandler();
-const pushMessaging = new PushMessaging(); // Đã sửa typo tên biến từ pushMessaing
+const pushMessaging = new PushMessaging();
 
 // Middleware xác thực JWT
 const JWTAuth = (req: Request, res: Response, next: NextFunction) => {
@@ -422,7 +422,13 @@ app.post("/api/save_form_config", JWTAuth, async (req, res) => {
       console.log(`Server running on port ${PORT} \n 127.0.0.1:${PORT}`);
     });
 
-    // =========================================================================
+  } catch (error) {
+    console.error('Initialization error:', error);
+    process.exit(1);
+  }
+})();
+
+// =========================================================================
     // Giữ nguyên các phần code tạm thời chưa sử dụng (Commented Code Area)
     // =========================================================================
 
@@ -463,9 +469,3 @@ app.post("/api/save_form_config", JWTAuth, async (req, res) => {
 
     // // Usage example
     // sendWelcomeEmail('A@A.A', 'A');
-
-  } catch (error) {
-    console.error('Initialization error:', error);
-    process.exit(1);
-  }
-})();
