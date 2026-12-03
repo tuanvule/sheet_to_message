@@ -45,7 +45,7 @@ export class AdminPageHandler {
     }
 
     LoadUserData() {
-        $(".join_code").innerHTML = this.data.joinCode
+        $(".join_code").textContent = this.data.joinCode || ""
     }
 
     HandleDisplaySideBarModal(type) {
@@ -96,9 +96,10 @@ export class AdminPageHandler {
         close_script_modal_btn.onclick = () => this.HandleDisplayScriptModal("hide")
 
         const copy_join_code = $(".copy_join_code")
-        copy_join_code.onclick = () => navigator.clipboard.writeText($(".join_code").innerHTML)
+        copy_join_code.onclick = () => navigator.clipboard.writeText($(".join_code").textContent)
         .then(() => {
-            alert('Đã copy');
+            popupNotification.Init();
+            popupNotification.Success("Đã sao chép mã mời");
         })
         .catch(() => {
             console.error('Chưa coppy được');

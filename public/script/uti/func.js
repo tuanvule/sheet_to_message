@@ -4,9 +4,18 @@ window.mobileCheck = function() {
   return check;
 };
 
-export async function fetchWithAuth(url, options = { method: "GET"}) {
-  const accessToken = localStorage.getItem("accessToken")
-  console.log(options,accessToken)
+export function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export async function fetchWithAuth(url, options = { method: "GET" }) {
+  const accessToken = localStorage.getItem("accessToken");
   let res = await fetch(url, {
     ...options,
     headers: {
@@ -16,33 +25,31 @@ export async function fetchWithAuth(url, options = { method: "GET"}) {
     },
     credentials: "include"
   });
-  console.log(res)
-  if (res.status === 403) {
-    // 🔑 Token expired, call refresh
+  if (res.status === 401 || res.status === 403) {
+    // 🔑 Token expired or missing, call refresh
     const refreshRes = await fetch("/api/refresh_token", {
       method: "POST",
       credentials: "include",
     });
-    if(res.status === 200) {
+    if (refreshRes.status === 200) {
       const refreshData = await refreshRes.json();
-      console.log(refreshData)
       const newAccessToken = refreshData.accessToken;
-      localStorage.setItem("accessToken", newAccessToken)
-  
+      localStorage.setItem("accessToken", newAccessToken);
+
       // Retry original request with new token
       res = await fetch(url, {
         ...options,
         headers: {
           ...(options.headers || {}),
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${newAccessToken}`
         },
         credentials: "include"
       });
-      console.log(res)
       return res;
     } else {
-      console.log("hello")
-      window.location.replace("/login")
+      localStorage.removeItem("accessToken");
+      window.location.replace("/login");
     }
   }
   return res;
@@ -56,20 +63,21 @@ export const TimeAgoUTC = (dateInput) => {
   // Trường hợp 1: Nếu là Object Timestamp của Firestore {_seconds, _nanoseconds}
   if (dateInput._seconds !== undefined) {
     past = new Date(dateInput._seconds * 1000);
-  } 
+  }
   // Trường hợp 2: Nếu là chuỗi string hoặc đối tượng Date
   else {
     past = new Date(dateInput);
   }
 
   const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
+  if (isNaN(past.getTime())) return 'N/A';
+  const diffInSeconds = Math.max(0, Math.floor((now.getTime() - past.getTime()) / 1000));
 
   if (diffInSeconds < 60) return `${diffInSeconds} giây trước`;
-  
+
   const diffInMinutes = Math.floor(diffInSeconds / 60);
   if (diffInMinutes < 60) return `${diffInMinutes} phút trước`;
-  
+
   const diffInHours = Math.floor(diffInMinutes / 60);
   if (diffInHours < 24) return `${diffInHours} giờ trước`;
 
@@ -77,13 +85,10 @@ export const TimeAgoUTC = (dateInput) => {
   const day = past.getDate().toString().padStart(2, '0');
   const month = (past.getMonth() + 1).toString().padStart(2, '0');
   const year = past.getFullYear();
-  
+
   return `${day}/${month}/${year}`;
 };
 
 export function ParseDateTime(str) {
-  // const [datePart, timePart] = str.split(' ');
-  // const [day, month, year] = datePart.split('/').map(Number);
-  // const [hour, minute, second] = timePart.split(':').map(Number);
   return new Date(str);
 }

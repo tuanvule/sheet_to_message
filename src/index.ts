@@ -28,7 +28,7 @@ const PORT = process.env.PORT || 3092;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors({
-  origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me/", "http://127.0.0.1:8081"], 
+  origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me", "http://127.0.0.1:8081"], 
   credentials: true
 }));
 app.use(cookieParser());
@@ -44,11 +44,20 @@ const pushMessaging = new PushMessaging();
 const JWTAuth = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader) return res.status(401).json({ error: "No token provided" });
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "No token provided" });
+  }
 
   const token = authHeader.split(" ")[1];
+  if (!token || token === "null" || token === "undefined") {
+    return res.status(401).json({ error: "No token provided" });
+  }
+
   const JWT_SECRET = process.env.JWT_SECRET;
-  if (!JWT_SECRET) return res.json({ mess: "err" });
+  if (!JWT_SECRET) {
+    console.error("JWT_SECRET is not defined");
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
   
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err) return res.status(403).json({ error: "Invalid token or token expired" });
@@ -93,9 +102,11 @@ app.post('/api/register-token', JWTAuth, async (req, res) => {
     }
 });
 
-app.get('/api/get-list-token', async (req, res) => {
-    let firebase = FirebaseAdminControler.getInstance();
-    console.log(await firebase.getCollection("client_token"));
+app.get('/api/get-list-token', JWTAuth, async (req, res) => {
+    const userState = res.locals.userState;
+    if (!userState || userState.role !== "admin") {
+      return res.status(403).json({ message: "Forbidden" });
+    }
     res.send("ok");
 });
 
@@ -103,16 +114,25 @@ app.post('/api/webhook/:userName', async (req, res) => {
   try {
     const userName: string = req.params.userName;
     let { type, info, formId } = req.body as any;
+    if (!userName || !formId || !info) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
     if (securityCheck.containsHTML(JSON.stringify(req.body))) {
       res.sendStatus(403);
       return;
     }
 
     let firebase = FirebaseAdminControler.getInstance();
+    const accounts = await firebase.queryDocuments<StoredAccount>("User", ref =>
+      ref.where("userName", "==", userName)
+    );
+    if (accounts.length === 0 || !accounts[0].forms.some(f => f.formId === formId)) {
+      return res.status(404).json({ error: "User or form not found" });
+    }
+
     await firebase.createDocument("form_request", { submitData: info, userName, formId, is_handled: false, is_deleting: false, history: [] });
 
     await pushMessaging.update({ title: `Có báo cáo từ học sinh`, body: `` }, userName);
-    console.log("webhook .....");
     res.send("ok");
   } catch (err) {
     console.error("webhook request form unknown: ", err);
@@ -202,13 +222,26 @@ app.post("/api/processing_notify", JWTAuth, async (req, res) => {
     const userState = res.locals.userState;
     if (userState) {
       const { id_list, action_type, note } = req.body;
+      if (!Array.isArray(id_list) || id_list.length === 0 || !id_list.every(id => typeof id === "string" && id.trim().length > 0)) {
+        return res.status(400).json({ message: "Invalid id_list" });
+      }
 
-      console.log("Processing notify request: ", { id_list, action_type, note });
+      const firebase = FirebaseAdminControler.getInstance();
+      const docs = await Promise.all(id_list.map((id: string) => firebase.getDocument<any>("form_request", id)));
+      const ownedIds = docs
+        .filter((doc): doc is any => Boolean(doc && doc.userName === userState.userName))
+        .map(doc => doc.id);
+
+      if (ownedIds.length !== id_list.length) {
+        return res.status(403).json({ message: "Forbidden: cannot modify requests of another user" });
+      }
 
       if (action_type === "handled") {
-        await formRequestHandler.Processing(id_list, userState.role === "member" ? userState.memberName : userState.userName, note);
+        await formRequestHandler.Processing(ownedIds, userState.role === "member" ? userState.memberName : userState.userName, typeof note === "string" ? note : "");
       } else if (action_type === "delete") {
-        await formRequestHandler.Delete(id_list);
+        await formRequestHandler.Delete(ownedIds);
+      } else {
+        return res.status(400).json({ message: "Invalid action_type" });
       }
       
       res.status(200).json();
@@ -224,10 +257,8 @@ app.post("/api/processing_notify", JWTAuth, async (req, res) => {
 app.post('/api/refresh_token', async (req, res) => {
   try {
     const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
-    console.log("refreshToken: " + refreshToken);
 
     if (!refreshToken) {
-      console.log("Không tìm thấy");
       return res.status(401).json({ message: "Không tìm thấy Refresh Token" });
     }
     const JWT_SECRET = process.env.JWT_SECRET;
@@ -236,7 +267,6 @@ app.post('/api/refresh_token', async (req, res) => {
     
     jwt.verify(refreshToken, REFRESH_SECRET, (err: any, decoded: any) => {
       if (err) {
-        console.log("Refresh Token không hợp lệ hoặc đã hết hạn");
         return res.status(403).json({ message: "Refresh Token không hợp lệ hoặc đã hết hạn" });
       }
 
@@ -247,7 +277,6 @@ app.post('/api/refresh_token', async (req, res) => {
         JWT_SECRET,
         { expiresIn: "1d" }
       );
-      console.log("accessToken mới: " + accessToken);
 
       return res.json({ accessToken });
     });
@@ -289,7 +318,12 @@ app.post('/api/login', async (req, res) => {
 app.post('/api/login_as_member', async (req, res) => {
   try {
     const { joinCode, memberName } = req.body;
-    let status: Status = await accountHandler.LoginAsMember(joinCode, memberName);
+    if (typeof joinCode !== "string" || !joinCode.trim() || typeof memberName !== "string" || !memberName.trim()) {
+      return res.status(400).json({
+        status: { isSuccess: false, userId: "", role: "", userName: "", memberName: "" }
+      });
+    }
+    let status: Status = await accountHandler.LoginAsMember(joinCode.trim(), memberName.trim());
 
     if (status.isSuccess) {
       const JWT_SECRET = process.env.JWT_SECRET;
@@ -306,6 +340,8 @@ app.post('/api/login_as_member', async (req, res) => {
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
       res.json({ status, accessToken, refreshToken });
+    } else {
+      res.status(404).json({ status });
     }
   } catch (err) {
     console.error("Invalid login request: ", err);
@@ -325,9 +361,22 @@ app.post('/api/logout', async (req, res) => {
 app.post('/api/signup', async (req, res) => {
   try {
     const { userName, email, password } = req.body;
-    let status: Status = await accountHandler.LoginAsAdmin(userName, password);
+    if (typeof userName !== "string" || !userName.trim() || typeof email !== "string" || !email.trim() || typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({
+        status: { isSuccess: false, userId: "", role: "", userName: "", memberName: "" },
+        message: "Thông tin đăng ký không hợp lệ"
+      });
+    }
 
-    await accountHandler.CreateAccount(userName, email, password);
+    const result = await accountHandler.CreateAccount(userName.trim(), email.trim(), password);
+    if (!result.created) {
+      return res.status(409).json({
+        status: { isSuccess: false, userId: "", role: "", userName: "", memberName: "" },
+        message: result.reason
+      });
+    }
+
+    const status: Status = await accountHandler.LoginAsAdmin(email.trim(), password);
     res.json({ status });
   } catch (err) {
     console.error("Invalid signup request: ", err);
@@ -343,7 +392,7 @@ app.get('/api/verify_token', JWTAuth, async (req, res) => {
     res.json({ useState, joinCode: userAccount?.joinCode });
   } catch (err) {
     console.error("Invalid session state request: ", err);
-    res.status(500).json({ error: err });
+    res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
@@ -364,7 +413,7 @@ app.get('/api/get_account', JWTAuth, async (req, res) => {
     res.json(account);
   } catch (err) {
     console.error("Invalid session state request: ", err);
-    res.status(500).json({ error: err });
+    res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
@@ -386,10 +435,19 @@ app.post("/api/create_form_config/:id", async (req, res) => {
   try {
     const id: string = req.params.id;
     let { header, formId } = req.body as any;
+    if (!id || !formId || !Array.isArray(header) || !header.every(h => typeof h === "string")) {
+      return res.status(400).json({ message: "Invalid payload" });
+    }
+    const firebase = FirebaseAdminControler.getInstance();
+    const user: StoredAccount | null = await firebase.getDocument("User", id);
+    if (!user || !user.forms.some(f => f.formId === formId)) {
+      return res.status(404).json({ message: "User or form not found" });
+    }
     await accountHandler.CreateFormConfig(header, id, formId);
     res.status(200).json("success");
   } catch (err) {
-    res.status(500).json(err);
+    console.error("create_form_config error:", err);
+    res.status(500).json({ message: "Internal server error" });
   }
 });
 

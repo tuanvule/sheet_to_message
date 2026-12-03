@@ -1,4 +1,4 @@
-import { fetchWithAuth } from "../uti/func.js"
+import { escapeHTML, fetchWithAuth } from "../uti/func.js"
 import { popupNotification } from "../popupNotification.js"
 import { configMessageController } from "./configMessageController.js"
 
@@ -13,10 +13,10 @@ export const formController = {
     userData: {},
 
     async Init(data) {
-        $(".admin_side_bar-account_name").innerHTML = data.userName
+        $(".admin_side_bar-account_name").textContent = data.userName || ""
         this.userData = data
-        this.form_datas = data.forms
-        this.current_form = this.form_datas[this.current_form_index]
+        this.form_datas = Array.isArray(data.forms) ? data.forms : []
+        this.current_form = this.form_datas[this.current_form_index] || null
         this.Render()
         this.HandleEvent();
     },
@@ -42,8 +42,10 @@ export const formController = {
     },
 
     ChangeAppScript() {
+        if (!this.current_form) return;
         const app_script_code = $(".script_modal pre code")
         app_script_code.removeAttribute('data-highlighted');
+        const baseUrl = window.location.origin;
         const new_app_script = `
 function sendMessage(e) {
   var scriptProperties = PropertiesService.getScriptProperties();
@@ -58,14 +60,14 @@ function sendMessage(e) {
 
   if (!scriptProperties.getProperty('STORAGE_CREATED')) {
       try {
-          var createPayload = { header: headers, formId: "${this.current_form.formId}" };
+          var createPayload = { header: headers, formId: ${JSON.stringify(this.current_form.formId)} };
           var createOptions = {
               method: "post",
               contentType: "application/json",
               payload: JSON.stringify(createPayload),
               muteHttpExceptions: true
           };
-          var createResponse = UrlFetchApp.fetch("https://sheet-to-message.vercel.app/api/create_form_config/${this.userData.id}", createOptions);
+          var createResponse = UrlFetchApp.fetch(${JSON.stringify(`${baseUrl}/api/create_form_config/${this.userData.id}`)}, createOptions);
           Logger.log("Tạo kho lưu trữ: " + createResponse.getContentText());
           scriptProperties.setProperty('STORAGE_CREATED', 'true');
       } catch (err) {
@@ -74,24 +76,25 @@ function sendMessage(e) {
   }
 
   if(e && e.source) {
-    var payload = { info: { rowData: rowData, headerData: headers }, formId: "${this.current_form.formId}" };
+    var payload = { info: { rowData: rowData, headerData: headers }, formId: ${JSON.stringify(this.current_form.formId)} };
     var options = {
         method: "post",
         contentType: "application/json",
         payload: JSON.stringify(payload),
         muteHttpExceptions: true
     };
-    Logger.log(UrlFetchApp.fetch("https://sheet-to-message.vercel.app/api/webhook/${this.userData.userName}", options).getContentText());
+    Logger.log(UrlFetchApp.fetch(${JSON.stringify(`${baseUrl}/api/webhook/${this.userData.userName}`)}, options).getContentText());
   }
 }`
 
-        app_script_code.innerHTML = new_app_script
+        app_script_code.textContent = new_app_script
         hljs.highlightElement(app_script_code)
 
         const script_modal_copy_btn = $(".script_modal_copy_btn")
         script_modal_copy_btn.onclick = () => navigator.clipboard.writeText(new_app_script)
         .then(() => {
-            alert('Đã copy');
+            popupNotification.Init();
+            popupNotification.Success("Đã sao chép script");
         })
         .catch(() => {
             console.error('Chưa coppy được');
@@ -170,6 +173,7 @@ function sendMessage(e) {
     },
 
     async Save(form) {
+        if (!form) return;
 
         const selects = $$('.field-header');
         const newData = {

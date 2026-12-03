@@ -20,8 +20,8 @@
     border-radius: 10px;
     box-shadow:  -2px 2px 10px #d3d3d3,
             2px -2px 10px #ededed;
-    max-width: 30%;
-    min-width: 400px;
+    max-width: 90vw;
+    min-width: min(400px, 90vw);
     margin: auto;
 }
 

@@ -29,9 +29,8 @@ export class WebNotification extends Subscriber {
         const firebase_token = tokenCollection.filter(item => item.type === "firebase").map(item => item.token);
         const expo_token = tokenCollection.filter(item => item.type === "expo").map(item => item.token);
 
-        // 2. Lấy số lượng tin chưa đọc (Nên dùng count() nếu có thể)
-        const unreadDocs = await firebase.queryDocuments("form_request", ref => ref.where("userName", "==", userName));
-        const unreadCount = unreadDocs?.length || 0;
+        // 2. Lấy số lượng tin chưa đọc bằng count()
+        const unreadCount = await firebase.countDocuments("form_request", ref => ref.where("userName", "==", userName).where("is_handled", "==", false));
 
         // 3. Chuẩn bị tin nhắn cho Expo
         const messages: ExpoPushMessage[] = expo_token
@@ -77,7 +76,9 @@ export class WebNotification extends Subscriber {
                             }
                         }
                     }
-                    firebase.deleteMultiDocument("client_token", deletePromises)
+                    if (deletePromises.length > 0) {
+                        await firebase.deleteMultiDocument("client_token", deletePromises)
+                    }
                 } catch (error) {
                     console.error("Lỗi hệ thống khi gửi/xóa token:", error);
                 }

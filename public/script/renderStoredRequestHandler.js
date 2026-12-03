@@ -1,5 +1,5 @@
 import { popupNotification } from "./popupNotification.js";
-import { fetchWithAuth, ParseDateTime, TimeAgoUTC } from "./uti/func.js";
+import { escapeHTML, fetchWithAuth, ParseDateTime, TimeAgoUTC } from "./uti/func.js";
 
 const $ = document.querySelector.bind(document);
 const $$ = document.querySelectorAll.bind(document);
@@ -91,7 +91,7 @@ export class RenderHandledFormRequestHandler {
         this.DOM.notificationPc.addEventListener('click', (e) => {
             const row = e.target.closest('.handled_notification_table-row');
             if (row && this.DOM.confirmBtn.classList.contains("active")) {
-                const checktype = this.DOM.deleteAllBtn.classList.contains("active") ? "delete_all" : "delete";
+                const checktype = "delete";
                 row.dataset.checktype = row.dataset.checktype === "none" ? checktype : "none";
             }
         });
@@ -115,30 +115,36 @@ export class RenderHandledFormRequestHandler {
 
             if (id_list.length === 0) return;
 
-            const res = await fetchWithAuth("/api/processing_notify", {
-                method: "POST",
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id_list, action_type })
-            });
-
-            if(res.status === 200) {
-                // Xóa khỏi UI
-                id_list.forEach(id => {
-                    const el = $(`${selector}[data-id="${id}"]`);
-                    if (el) el.remove();
+            popupNotification.Init("YESNO");
+            popupNotification.ShowYesNoNotification(`Bạn có chắc muốn xóa ${id_list.length} thông báo đã chọn?`, async () => {
+                const res = await fetchWithAuth("/api/processing_notify", {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_list, action_type })
                 });
 
-                // Cập nhật state nội bộ
-                this.showed_data = this.showed_data.filter(data => !id_list.includes(data.id));
-                this.data.forms_request[this.current_form_config.formName] = 
-                    this.data.forms_request[this.current_form_config.formName].filter(data => !id_list.includes(data.id));
-                
-                const unread = parseInt(localStorage.getItem("numberOfUnreadMessages") || "0");
-                localStorage.setItem("numberOfUnreadMessages", Math.max(0, unread - id_list.length));
-                
-                this.HandleActionState("no_action"); // Reset state
-                this.callback && this.callback(); // Gọi lại callback nếu có
-            }
+                if(res.status === 200) {
+                    // Xóa khỏi UI
+                    id_list.forEach(id => {
+                        const el = $(`${selector}[data-id="${id}"]`);
+                        if (el) el.remove();
+                    });
+
+                    // Cập nhật state nội bộ
+                    this.showed_data = this.showed_data.filter(data => !id_list.includes(data.id));
+                    this.data.forms_request[this.current_form_config.formName] = 
+                        this.data.forms_request[this.current_form_config.formName].filter(data => !id_list.includes(data.id));
+                    
+                    const unread = parseInt(localStorage.getItem("numberOfUnreadMessages") || "0");
+                    localStorage.setItem("numberOfUnreadMessages", Math.max(0, unread - id_list.length));
+                    
+                    this.HandleActionState("no_action"); // Reset state
+                    this.callback && this.callback(); // Gọi lại callback nếu có
+                } else {
+                    popupNotification.Init();
+                    popupNotification.Fail("Xóa thất bại, vui lòng thử lại");
+                }
+            });
         }
     }
 
@@ -150,14 +156,21 @@ export class RenderHandledFormRequestHandler {
             const unhandledCount = requests ? requests.length : 0;
             
             form_items += `
-              <li class="handled_notification_submenu_item ${i === 0 ? "active" : ""}" data-formid="${data.formId}">
-                <i class="fa-solid fa-file-lines"></i> ${data.formName} 
+              <li class="handled_notification_submenu_item ${i === 0 ? "active" : ""}" data-formid="${escapeHTML(data.formId)}">
+                <i class="fa-solid fa-file-lines"></i> ${escapeHTML(data.formName)} 
                 ${unhandledCount > 0 ? `<div class="unHandled_requests">${unhandledCount}</div>` : ""}
               </li>`;
         });
         
         this.DOM.submenu.innerHTML = form_items;
         this.HandleSideBarEvent();
+        const firstItem = this.DOM.submenu.querySelector(".handled_notification_submenu_item");
+        if (firstItem) {
+            firstItem.click();
+        } else {
+            this.DOM.noRequestTitle.classList.remove("hide");
+            this.DOM.notificationsBox.style.display = "none";
+        }
     }
 
     HandleSideBarEvent() {
@@ -317,13 +330,15 @@ export class RenderHandledFormRequestHandler {
 
             select_wrappers += `
                 <div class="handled_notification_select-wrapper">
-                    <div class="handled_notification_custom-dropdown" data-key="${key}" tabindex="0">
-                        <button class="handled_notification_dropdown-toggle">${key} ▾</button>
+                    <div class="handled_notification_custom-dropdown" data-key="${escapeHTML(key)}" tabindex="0">
+                        <button class="handled_notification_dropdown-toggle">${escapeHTML(key)} ▾</button>
                         <div class="handled_notification_dropdown-menu">`;
             for(const item of filterKeyValues) {
-                select_wrappers += `<label><input type="checkbox" value="${item}" data-key="${key}"> ${item}</label>`;
+                const safeItem = escapeHTML(item);
+                const safeKey = escapeHTML(key);
+                select_wrappers += `<label><input type="checkbox" value="${safeItem}" data-key="${safeKey}"> ${safeItem}</label>`;
             } 
-            select_wrappers += `</div></div><div class="handled_notification_clear-filter" data-key="${key}">Clear</div></div>`;
+            select_wrappers += `</div></div><div class="handled_notification_clear-filter" data-key="${escapeHTML(key)}">Clear</div></div>`;
         });
 
         this.DOM.filterLeft.innerHTML = select_wrappers;
@@ -370,8 +385,6 @@ export class RenderHandledFormRequestHandler {
                     return activeFilters.has(value);
                 });
             });
-            // Fallback hiển thị toàn bộ nếu mảng lọc rỗng để tránh lỗi UI
-            if (this.showed_data.length === 0) this.showed_data = [...allRequest];
         }
 
         this.ChangeSortState(this.state.sort_type); // Sắp xếp lại theo state hiện tại
@@ -379,12 +392,17 @@ export class RenderHandledFormRequestHandler {
         // this.Render();
     }
 
+    FindFilterCheckbox(key, value) {
+        return Array.from(this.DOM.filterLeft.querySelectorAll('input[type="checkbox"]'))
+            .find(cb => cb.dataset.key === key && cb.value === value);
+    }
+
     AddFilterState(key, value) {
         this.state.filters[key].add(value);
         this.ChangeShowData();
         this.RenderFilterItem();
         
-        const checkbox = $(`input[value="${value}"][data-key="${key}"]`);
+        const checkbox = this.FindFilterCheckbox(key, value);
         if (checkbox) checkbox.checked = true;
     }
 
@@ -393,7 +411,7 @@ export class RenderHandledFormRequestHandler {
         this.ChangeShowData();
         this.RenderFilterItem();
         
-        const checkbox = $(`input[value="${value}"][data-key="${key}"]`);
+        const checkbox = this.FindFilterCheckbox(key, value);
         if (checkbox) checkbox.checked = false;
     }
 
@@ -401,9 +419,9 @@ export class RenderHandledFormRequestHandler {
         let newFilting_bar = ``;
         this.state.filter_keys.forEach(key => {
             if (this.state.filters[key].size > 0) {
-                newFilting_bar += `<div class="handled_notification_filting-box" data-key="${key}"><span class="highlight">Filtering by:</span>`;
+                newFilting_bar += `<div class="handled_notification_filting-box" data-key="${escapeHTML(key)}"><span class="highlight">Filtering by:</span>`;
                 Array.from(this.state.filters[key]).forEach(item => {
-                    newFilting_bar += `<div class="handled_notification_filting_item" data-value="${item}" data-key="${key}">${item} <i class="fa-solid fa-xmark"></i></div>`;
+                    newFilting_bar += `<div class="handled_notification_filting_item" data-value="${escapeHTML(item)}" data-key="${escapeHTML(key)}">${escapeHTML(item)} <i class="fa-solid fa-xmark"></i></div>`;
                 });
                 newFilting_bar += `</div>`;
             }
@@ -417,9 +435,10 @@ export class RenderHandledFormRequestHandler {
     }
 
     AddHistoryElement(device = "pc", data, index) {
-        const { executor, note, time } = data.history[0]
-        // console.log("data history: ", data.history)
-        console.log("time: ", time)
+        const latestHistory = (Array.isArray(data.history) && data.history.length > 0)
+            ? data.history[0]
+            : { executor: "N/A", note: "Không có ghi chú", time: null };
+        const { executor, note, time } = latestHistory;
         if(device === "pc") {
             // 1. Tạo hàng (tr)
             const trDetail = document.createElement('tr');
@@ -571,8 +590,8 @@ export class RenderHandledFormRequestHandler {
             // --- Header HTML ---
             const headerStr = `
                 <div class="handled_notification_mobile_item-header">
-                    <div class="handled_notification_mobile_item-header-name">${rowData[headerData.indexOf(fixedHeader.name)] || ""}</div>
-                    <div class="handled_notification_mobile_item-header-category">${rowData[headerData.indexOf(fixedHeader.category)] || ""}</div>
+                    <div class="handled_notification_mobile_item-header-name">${escapeHTML(rowData[headerData.indexOf(fixedHeader.name)] || "")}</div>
+                    <div class="handled_notification_mobile_item-header-category">${escapeHTML(rowData[headerData.indexOf(fixedHeader.category)] || "")}</div>
                 </div>
                 <input hidden type="checkbox" class="handled_notification_detail_checkbox" id="handled_notification_detail_btn_${i}">
                 <input hidden type="checkbox" class="handled_notification_history_checkbox" id="handled_notification_history_btn_${i}">
@@ -584,26 +603,29 @@ export class RenderHandledFormRequestHandler {
             ul.className = "handled_notification_mobile_item-list";
 
             laybelHeader.forEach((item, j) => {
-                let value = item.laybel === fixedHeader.time 
+                let rawValue = item.laybel === fixedHeader.time 
                     ? TimeAgoUTC(rowData[headerData.indexOf(item.laybel)]) 
                     : rowData[headerData.indexOf(item.laybel)] || "";
+                const valueStr = String(rawValue);
+                const safeValue = escapeHTML(valueStr);
+                const safeKey = escapeHTML(item.key);
 
-                if (value.length > 15) {
+                if (valueStr.length > 15) {
                     ul.insertAdjacentHTML('beforeend', `
                         <li class="handled_notification_mobile_item-item">
-                            <div class="label">${item.key}</div>
+                            <div class="label">${safeKey}</div>
                             <input hidden type="checkbox" id="row_${i}_${j}">
                             <div tabindex="0" class="value">
-                                <label for="row_${i}_${j}" class="default_value need_extend">${value.slice(0, 13)}...</label>
-                                <label for="row_${i}_${j}" class="extend_value">${value}</label>
+                                <label for="row_${i}_${j}" class="default_value need_extend">${escapeHTML(valueStr.slice(0, 13))}...</label>
+                                <label for="row_${i}_${j}" class="extend_value">${safeValue}</label>
                             </div>
                         </li>
                     `);
                 } else {
                     ul.insertAdjacentHTML('beforeend', `
                         <li class="handled_notification_mobile_item-item">
-                            <div class="label">${item.key}</div>
-                            <label class="value">${value}</label>
+                            <div class="label">${safeKey}</div>
+                            <label class="value">${safeValue}</label>
                         </li>
                     `);
                 }
@@ -637,7 +659,7 @@ export class RenderHandledFormRequestHandler {
         table.className = "handled_notification_table";
 
         // Thead
-        const headHtml = `<thead><tr>${laybelHeader.map(h => `<th class="handled_notification_table-heading" style="width: ${h.range || 'auto'}">${h.key}</th>`).join('')}</tr></thead>`;
+        const headHtml = `<thead><tr>${laybelHeader.map(h => `<th class="handled_notification_table-heading" style="width: ${escapeHTML(h.range || 'auto')}">${escapeHTML(h.key)}</th>`).join('')}</tr></thead>`;
         table.insertAdjacentHTML('beforeend', headHtml);
 
         // Tbody (Sử dụng Fragment để tăng tốc)
@@ -653,7 +675,8 @@ export class RenderHandledFormRequestHandler {
             let rowHtml = ``;
             laybelHeader.forEach(header => {
                 const val = data.submitData.rowData[data.submitData.headerData.indexOf(header.laybel)] || "";
-                rowHtml += `<td>${header.laybel === timeHeader ? TimeAgoUTC(val) : val}</td>`;
+                const displayVal = header.laybel === timeHeader ? TimeAgoUTC(val) : val;
+                rowHtml += `<td>${escapeHTML(displayVal)}</td>`;
             });
             rowHtml += `<td colspan="0" class="handled_notification_table-row_history row_${index}"><i class="fa-solid fa-clock-rotate-left"></i></td>`
             row.innerHTML = rowHtml;

@@ -21,11 +21,13 @@ export class FormRequestHandler {
     }
 
     public async Delete(id_list: string[]) {
+        if (!id_list || id_list.length === 0) return;
         let firebase = FirebaseAdminControler.getInstance()
-        firebase.deleteMultiDocument("form_request", id_list)
+        await firebase.deleteMultiDocument("form_request", id_list)
     }
 
     public async ConsiderDeleting(id_list: string[], executor: string, note: string) {
+        if (!id_list || id_list.length === 0) return;
         let firebase = FirebaseAdminControler.getInstance()
         const newHistory = {
             time: new Date(),
@@ -33,10 +35,15 @@ export class FormRequestHandler {
             executor: executor,
             note: note
         }
-        firebase.updateMultiDocument("form_request", id_list, {is_deleting: true, executor: executor})
+        await firebase.updateMultiDocument("form_request", id_list, {
+            is_deleting: true,
+            executor: executor,
+            history: admin.firestore.FieldValue.arrayUnion(newHistory)
+        })
     }
 
     public async Processing(id_list: string[], executor: string, note: string) {
+        if (!id_list || id_list.length === 0) return;
         let firebase = FirebaseAdminControler.getInstance()
         const newHistory = {
             time: new Date(),
@@ -44,7 +51,7 @@ export class FormRequestHandler {
             executor: executor,
             note: note
         }
-        firebase.updateMultiDocument("form_request", id_list, {is_handled: true, executor: executor, history: admin.firestore.FieldValue.arrayUnion(newHistory) })
+        await firebase.updateMultiDocument("form_request", id_list, {is_handled: true, executor: executor, history: admin.firestore.FieldValue.arrayUnion(newHistory) })
         // firebase.update("form_request", id_list)
     }
 }

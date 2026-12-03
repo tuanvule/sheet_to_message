@@ -1,4 +1,4 @@
-import { fetchWithAuth } from "../uti/func.js"
+import { escapeHTML, fetchWithAuth } from "../uti/func.js"
 import { formController } from "./formController.js"
 
 const $ = document.querySelector.bind(document)
@@ -118,21 +118,28 @@ export const configMessageController = {
         const sheetId = document.getElementById('sheet-id').value.trim();
         const sheetName = document.getElementById('sheet-name').value.trim();
 
-        if (!sheetId && !sheetName) {
-            alert('Vui lòng nhập đủ API Key, Spreadsheet ID và Sheet name');
+        if (!sheetId || !sheetName) {
+            alert('Vui lòng nhập đủ Spreadsheet ID và Sheet name');
             return;
         }
 
         const that = this
 
-        fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${sheetName}&tq=limit 1&tqx=out:json`)
-            .then(res => res.text())
+        fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tq=limit 1&tqx=out:json`)
+            .then(res => {
+                if (!res.ok) throw new Error('Không thể truy cập Google Sheet');
+                return res.text();
+            })
             .then(text => {
                 const json = JSON.parse(text.substring(47).slice(0, -2));
-                this.headers = json.table.cols.map(c => c.label)
+                this.headers = json.table.cols.map(c => c.label).filter(Boolean);
                 this.headers.forEach(() => that.addField());
-                this.form.config.sheetHeader = this.headers
+                this.form.config.sheetHeader = this.headers;
                 this.UpdateAllSelects();
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Không lấy được header. Hãy đảm bảo Google Sheet được chia sẻ công khai (Ai có liên kết đều xem được) và đúng Spreadsheet ID / Sheet name.');
             });
     },
 
@@ -155,9 +162,12 @@ export const configMessageController = {
     LoadAllField() {
         const selects = $$('.field-header');
         selects.forEach((select, i) => {
-            select.parentElement.querySelector(".field-range").selectedIndex = Number(this.form.config.convertedHeader.laybelHeader[i].range.replace("%","")) / 10 - 1
-            select.selectedIndex = this.form.config.sheetHeader.findIndex(value => value === this.form.config.convertedHeader.laybelHeader[i].laybel)
-            select.parentElement.querySelector(".field-label").value = this.form.config.convertedHeader.laybelHeader[i].key
+            const item = this.form.config.convertedHeader.laybelHeader[i];
+            if (!item) return;
+            const rangeNum = Number(String(item.range || "20%").replace("%", ""));
+            select.parentElement.querySelector(".field-range").selectedIndex = Number.isFinite(rangeNum) && rangeNum >= 10 ? Math.floor(rangeNum / 10) - 1 : 1;
+            select.selectedIndex = this.form.config.sheetHeader.findIndex(value => value === item.laybel);
+            select.parentElement.querySelector(".field-label").value = item.key || "";
         })
     },
 
@@ -243,9 +253,9 @@ export const configMessageController = {
         `;
         
         fields.forEach(field => {
-            const label = field.querySelector('.field-label').value || 'No label';
+            const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
             const header = field.querySelector('.field-header').value;
-            const value = sampleData[header] || '';
+            const value = escapeHTML(sampleData[header] || '');
             html += `<div class="message-item"><strong>${label}:</strong> ${value}</div>`;
         });
         html += `</div></div>`;
@@ -268,7 +278,7 @@ export const configMessageController = {
         `;
         
         fields.forEach((field, i) => {
-            const label = field.querySelector('.field-label').value || 'No label';
+            const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
             const header = field.querySelector('.field-header').value;
             htmlMobile += `
                 <div class="detail-row">
@@ -301,18 +311,18 @@ export const configMessageController = {
         <div class="message_list">
           <ul class="message_title">
             ${fields.map(field => {
-                const label = field.querySelector('.field-label').value || 'No label';
-                const range = field.querySelector('.field-range').value || "20%";
+                const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
+                const range = escapeHTML(field.querySelector('.field-range').value || "20%");
                 return `<li class="message_title-item" style="width: ${range}">${label}</li>`
-            }).toString().replaceAll(">,<","><")}
+            }).join("")}
           </ul>
           <ul class="message_list_content">
             <li class="message_item">
                 ${fields.map(field => {
-                    const label = field.querySelector('.field-label').value || 'No label';
-                    const range = field.querySelector('.field-range').value || "20%";
+                    const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
+                    const range = escapeHTML(field.querySelector('.field-range').value || "20%");
                     return `<div class="message_item_value" style="width: ${range}">${"demo " + label}</div>`
-                }).toString().replaceAll(">,<","><")}
+                }).join("")}
             </li>
           </ul>
         </div>`

@@ -1,5 +1,5 @@
 import { popupNotification } from "./popupNotification.js";
-import { fetchWithAuth, ParseDateTime, TimeAgoUTC } from "./uti/func.js";
+import { escapeHTML, fetchWithAuth, ParseDateTime, TimeAgoUTC } from "./uti/func.js";
 
 const $ = document.querySelector.bind(document);
 const $$ = document.querySelectorAll.bind(document);
@@ -143,6 +143,9 @@ export class RenderFormRequestHandler {
                     
                     this.HandleActionState("no_action"); // Reset state
                     this.callback && this.callback(); // Gọi lại callback nếu có
+                } else {
+                    popupNotification.Init();
+                    popupNotification.Fail("Xử lý thất bại, vui lòng thử lại");
                 }
             })
         }
@@ -156,14 +159,21 @@ export class RenderFormRequestHandler {
             const unhandledCount = requests ? requests.length : 0;
             
             form_items += `
-              <li class="notifications_submenu_item ${i === 0 ? "active" : ""}" data-formid="${data.formId}">
-                <i class="fa-solid fa-file-lines"></i> ${data.formName} 
+              <li class="notifications_submenu_item ${i === 0 ? "active" : ""}" data-formid="${escapeHTML(data.formId)}">
+                <i class="fa-solid fa-file-lines"></i> ${escapeHTML(data.formName)} 
                 ${unhandledCount > 0 ? `<div class="unHandled_requests">${unhandledCount}</div>` : ""}
               </li>`;
         });
         
         this.DOM.submenu.innerHTML = form_items;
         this.HandleSideBarEvent();
+        const firstItem = this.DOM.submenu.querySelector(".notifications_submenu_item");
+        if (firstItem) {
+            firstItem.click();
+        } else {
+            this.DOM.noRequestTitle.classList.remove("hide");
+            this.DOM.notificationsBox.style.display = "none";
+        }
     }
 
     HandleSideBarEvent() {
@@ -298,13 +308,15 @@ export class RenderFormRequestHandler {
 
             select_wrappers += `
                 <div class="select-wrapper">
-                    <div class="custom-dropdown" data-key="${key}" tabindex="0">
-                        <button class="dropdown-toggle">${key} ▾</button>
+                    <div class="custom-dropdown" data-key="${escapeHTML(key)}" tabindex="0">
+                        <button class="dropdown-toggle">${escapeHTML(key)} ▾</button>
                         <div class="dropdown-menu">`;
             for(const item of filterKeyValues) {
-                select_wrappers += `<label><input type="checkbox" value="${item}" data-key="${key}"> ${item}</label>`;
+                const safeItem = escapeHTML(item);
+                const safeKey = escapeHTML(key);
+                select_wrappers += `<label><input type="checkbox" value="${safeItem}" data-key="${safeKey}"> ${safeItem}</label>`;
             } 
-            select_wrappers += `</div></div><div class="clear-filter" data-key="${key}">Clear</div></div>`;
+            select_wrappers += `</div></div><div class="clear-filter" data-key="${escapeHTML(key)}">Clear</div></div>`;
         });
 
         this.DOM.filterLeft.innerHTML = select_wrappers;
@@ -351,11 +363,14 @@ export class RenderFormRequestHandler {
                     return activeFilters.has(value);
                 });
             });
-            // Fallback hiển thị toàn bộ nếu mảng lọc rỗng để tránh lỗi UI
-            if (this.showed_data.length === 0) this.showed_data = [...allRequest];
         }
         
         this.ChangeSortState(this.state.sort_type); // Sắp xếp lại theo state hiện tại
+    }
+
+    FindFilterCheckbox(key, value) {
+        return Array.from(this.DOM.filterLeft.querySelectorAll('input[type="checkbox"]'))
+            .find(cb => cb.dataset.key === key && cb.value === value);
     }
 
     AddFilterState(key, value) {
@@ -363,7 +378,7 @@ export class RenderFormRequestHandler {
         this.ChangeShowData();
         this.RenderFilterItem();
         
-        const checkbox = $(`input[value="${value}"][data-key="${key}"]`);
+        const checkbox = this.FindFilterCheckbox(key, value);
         if (checkbox) checkbox.checked = true;
     }
 
@@ -372,7 +387,7 @@ export class RenderFormRequestHandler {
         this.ChangeShowData();
         this.RenderFilterItem();
         
-        const checkbox = $(`input[value="${value}"][data-key="${key}"]`);
+        const checkbox = this.FindFilterCheckbox(key, value);
         if (checkbox) checkbox.checked = false;
     }
 
@@ -380,9 +395,9 @@ export class RenderFormRequestHandler {
         let newFilting_bar = ``;
         this.state.filter_keys.forEach(key => {
             if (this.state.filters[key].size > 0) {
-                newFilting_bar += `<div class="filting-box" data-key="${key}"><span class="highlight">Filtering by:</span>`;
+                newFilting_bar += `<div class="filting-box" data-key="${escapeHTML(key)}"><span class="highlight">Filtering by:</span>`;
                 Array.from(this.state.filters[key]).forEach(item => {
-                    newFilting_bar += `<div class="filting_item" data-value="${item}" data-key="${key}">${item} <i class="fa-solid fa-xmark"></i></div>`;
+                    newFilting_bar += `<div class="filting_item" data-value="${escapeHTML(item)}" data-key="${escapeHTML(key)}">${escapeHTML(item)} <i class="fa-solid fa-xmark"></i></div>`;
                 });
                 newFilting_bar += `</div>`;
             }
@@ -413,8 +428,8 @@ export class RenderFormRequestHandler {
             // --- Header HTML ---
             const headerStr = `
                 <div class="notification_mobile_item-header">
-                    <div class="notification_mobile_item-header-name">${rowData[headerData.indexOf(fixedHeader.name)] || ""}</div>
-                    <div class="notification_mobile_item-header-category">${rowData[headerData.indexOf(fixedHeader.category)] || ""}</div>
+                    <div class="notification_mobile_item-header-name">${escapeHTML(rowData[headerData.indexOf(fixedHeader.name)] || "")}</div>
+                    <div class="notification_mobile_item-header-category">${escapeHTML(rowData[headerData.indexOf(fixedHeader.category)] || "")}</div>
                 </div>
                 <input hidden type="checkbox" id="detail_btn_${i}">
             `;
@@ -425,26 +440,29 @@ export class RenderFormRequestHandler {
             ul.className = "notification_mobile_item-list";
 
             laybelHeader.forEach((item, j) => {
-                let value = item.laybel === fixedHeader.time 
+                let rawValue = item.laybel === fixedHeader.time 
                     ? TimeAgoUTC(rowData[headerData.indexOf(item.laybel)]) 
                     : rowData[headerData.indexOf(item.laybel)] || "";
+                const valueStr = String(rawValue);
+                const safeValue = escapeHTML(valueStr);
+                const safeKey = escapeHTML(item.key);
 
-                if (value.length > 15) {
+                if (valueStr.length > 15) {
                     ul.insertAdjacentHTML('beforeend', `
                         <li class="notification_mobile_item-item">
-                            <div class="label">${item.key}</div>
+                            <div class="label">${safeKey}</div>
                             <input hidden type="checkbox" id="row_${i}_${j}">
                             <div tabindex="0" class="value">
-                                <label for="row_${i}_${j}" class="default_value need_extend">${value.slice(0, 13)}...</label>
-                                <label for="row_${i}_${j}" class="extend_value">${value}</label>
+                                <label for="row_${i}_${j}" class="default_value need_extend">${escapeHTML(valueStr.slice(0, 13))}...</label>
+                                <label for="row_${i}_${j}" class="extend_value">${safeValue}</label>
                             </div>
                         </li>
                     `);
                 } else {
                     ul.insertAdjacentHTML('beforeend', `
                         <li class="notification_mobile_item-item">
-                            <div class="label">${item.key}</div>
-                            <label class="value">${value}</label>
+                            <div class="label">${safeKey}</div>
+                            <label class="value">${safeValue}</label>
                         </li>
                     `);
                 }
@@ -476,7 +494,7 @@ export class RenderFormRequestHandler {
         table.className = "notification_table";
 
         // Thead
-        const headHtml = `<thead><tr>${laybelHeader.map(h => `<th class="notification_table-heading" style="width: ${h.range || 'auto'}">${h.key}</th>`).join('')}</tr></thead>`;
+        const headHtml = `<thead><tr>${laybelHeader.map(h => `<th class="notification_table-heading" style="width: ${escapeHTML(h.range || 'auto')}">${escapeHTML(h.key)}</th>`).join('')}</tr></thead>`;
         table.insertAdjacentHTML('beforeend', headHtml);
 
         // Tbody (Sử dụng Fragment để tăng tốc)
@@ -492,7 +510,8 @@ export class RenderFormRequestHandler {
             let rowHtml = ``;
             laybelHeader.forEach(header => {
                 const val = data.submitData.rowData[data.submitData.headerData.indexOf(header.laybel)] || "";
-                rowHtml += `<td>${header.laybel === timeHeader ? TimeAgoUTC(val) : val}</td>`;
+                const displayVal = header.laybel === timeHeader ? TimeAgoUTC(val) : val;
+                rowHtml += `<td>${escapeHTML(displayVal)}</td>`;
             });
             
             row.innerHTML = rowHtml;

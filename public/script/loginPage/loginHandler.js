@@ -76,6 +76,8 @@ function showLoginAsMember() {
     document.getElementById('signupForm').classList.remove('active');
     document.getElementById('loginForm').classList.remove('active');
     document.getElementById('loginAsMemberForm').classList.add('active');
+    clearErrors();
+    clearForms();
 }
 
 // Hàm xử lý đăng nhập
@@ -121,12 +123,12 @@ function handleLogin(event) {
         // Show loading
         submitBtn.classList.add('loading');
         
-        // Simulate API call
         fetch("/api/login", {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: "include",
             body: JSON.stringify({
                 email,
                 password
@@ -134,17 +136,18 @@ function handleLogin(event) {
         })
         .then(res => res.json())
         .then((res) => {
-            if(res.status.isSuccess) {
-                localStorage.setItem("accessToken", res.accessToken)
-                alert('Đăng nhập thành công!\nEmail: ' + email);
-                window.location.href = "/"
+            if(res.status && res.status.isSuccess) {
+                localStorage.setItem("accessToken", res.accessToken);
+                window.location.href = "/";
             } else {
-                alert('Đăng nhập chưa thành công!\n Sai email hoặc mật khẩu');
+                showError('loginPasswordError', 'Sai email hoặc mật khẩu');
+                markInputError('loginEmail');
+                markInputError('loginPassword');
             }
         })
         .catch(err => {
-            console.log(err)
-            alert('Đăng nhập chưa thành công!\nvui lòng thử lại');
+            console.error(err);
+            showError('loginPasswordError', 'Đăng nhập chưa thành công, vui lòng thử lại');
         })
         .finally(() => submitBtn.classList.remove('loading'))
     }
@@ -236,25 +239,22 @@ function handleSignup(event) {
                 password
             })
         })
-        .then(res => res.json())
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok || !data.status?.isSuccess) {
+                throw new Error(data.message || 'Đăng ký chưa thành công');
+            }
+            return data;
+        })
         .then(() => {
-            alert('Đăng ký thành công!\nTên: ' + name + '\nEmail: ' + email);
+            showLogin();
+            showError('loginEmailError', '');
         })
         .catch(err => {
-            alert('Đăng ký chưa thành công!\nVui lòng thử lại');
+            showError('signupEmailError', err.message || 'Đăng ký chưa thành công! Vui lòng thử lại');
+            markInputError('signupEmail');
         })
         .finally(() => submitBtn.classList.remove('loading'))
-
-        // Simulate API call
-        setTimeout(() => {
-            submitBtn.classList.remove('loading');
-            alert('Đăng ký thành công!\nTên: ' + name + '\nEmail: ' + email);
-            
-            // Auto switch to login after success
-            setTimeout(() => {
-                showLogin();
-            }, 1500);
-        }, 2000);
     }
 }
 
@@ -263,6 +263,7 @@ function handleLoginAsMember(event) {
     
     const submitBtn = event.target.querySelector('.btn-submit');
     const joinCode = document.getElementById('joinCode').value.trim();
+    const joinName = document.getElementById('joinName').value.trim();
     
     let isValid = true;
     
@@ -272,7 +273,13 @@ function handleLoginAsMember(event) {
     // Validate joinCode
     if (!joinCode) {
         showError('joinCodeError', 'Mã mời không được bỏ trống');
-        markInputError('joinCodeError');
+        markInputError('joinCode');
+        isValid = false;
+    }
+
+    if (!joinName) {
+        showError('joinNameError', 'Tên người tham gia không được bỏ trống');
+        markInputError('joinName');
         isValid = false;
     }
     
@@ -280,30 +287,32 @@ function handleLoginAsMember(event) {
         // Show loading
         submitBtn.classList.add('loading');
         
-        // Simulate API call
         fetch("/api/login_as_member", {
             method: "POST",
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: "include",
             body: JSON.stringify({
                 joinCode,
-                memberName: document.getElementById('joinName').value.trim()
+                memberName: joinName
             })
         })
         .then(res => res.json())
         .then((res) => {
-            if(res.status.isSuccess) {
-                localStorage.setItem("accessToken", res.accessToken)
-                localStorage.setItem("memberName", document.getElementById('joinName').value.trim())
-                alert('Tham gia thành công!');
-                window.location.href = "/"
+            if(res.status && res.status.isSuccess) {
+                localStorage.setItem("accessToken", res.accessToken);
+                localStorage.setItem("memberName", joinName);
+                window.location.href = "/";
             } else {
-                alert('Mã mời không hợp lệ!\nvui lòng thử lại');
+                showError('joinCodeError', 'Mã mời không hợp lệ, vui lòng thử lại');
+                markInputError('joinCode');
             }
         })
         .catch(err => {
-            alert('Mã mời không hợp lệ!\nvui lòng thử lại');
+            console.error(err);
+            showError('joinCodeError', 'Mã mời không hợp lệ, vui lòng thử lại');
+            markInputError('joinCode');
         })
         .finally(() => submitBtn.classList.remove('loading'))
     }

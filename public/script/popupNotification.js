@@ -334,6 +334,10 @@ export const popupNotification = {
         }
         this.GetElement(type)
         $(".popupNotification_exit").onclick = () => this.Exit();
+        this._escHandler = (e) => {
+            if (e.key === "Escape") this.Exit();
+        };
+        document.addEventListener("keydown", this._escHandler);
     },
 
     ShowGetPermSatus(status, token="") {
@@ -383,7 +387,7 @@ export const popupNotification = {
     },
 
     ShowMessage(mes) {
-        this.popupNotification_message.innerHTML = mes
+        this.popupNotification_message.textContent = mes
     },
 
     Loading(message = "") {
@@ -406,10 +410,15 @@ export const popupNotification = {
     },
 
     Show_token(token) {
-        this.token_show_token.innerHTML = token
+        this.token_show_token.textContent = token
     },
 
     Exit() {
-        $(".popupNotification").remove()
+        if (this._escHandler) {
+            document.removeEventListener("keydown", this._escHandler);
+            this._escHandler = null;
+        }
+        const el = $(".popupNotification");
+        if (el) el.remove();
     },
 }

@@ -47,9 +47,8 @@ export class FirebaseAdminControler {
   }
 
   public async sendNotification(payload: NotificationPayload, deviceToken: string | Array<string>) {
-    console.log(payload);
+    console.log("Sending notification, unreadCount:", payload.unreadCount);
     try {
-      console.log(deviceToken)
       if (Array.isArray(deviceToken)) {
         const messages = deviceToken.map(token => ({
           notification: {
@@ -274,6 +273,28 @@ export class FirebaseAdminControler {
     } catch (error) {
       console.error("Error querying documents:", error);
       throw new Error("Failed to query documents");
+    }
+  }
+
+  /**
+   * Count documents matching a query without fetching document bodies
+   */
+  public async countDocuments(
+    collection: string,
+    queryFn?: (ref: admin.firestore.CollectionReference) => admin.firestore.Query
+  ): Promise<number> {
+    this.checkInitialization();
+
+    try {
+      let query: admin.firestore.Query = this.db!.collection(collection);
+      if (queryFn) {
+        query = queryFn(query as admin.firestore.CollectionReference);
+      }
+      const snapshot = await query.count().get();
+      return snapshot.data().count;
+    } catch (error) {
+      console.error("Error counting documents:", error);
+      throw new Error("Failed to count documents");
     }
   }
 

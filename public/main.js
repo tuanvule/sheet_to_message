@@ -84,8 +84,7 @@ if(res.status === 200) {
 logout_btn.onclick = () => {
   popupNotification.Init("YESNO")
   popupNotification.ShowYesNoNotification("Phiên đăng nhập của bạn sẽ bị xóa, bạn có chắc muốn đăng xuất chứ", async () => {
-    localStorage.removeItem("accessToken")
-    await fetchWithAuth("/api/logout")
+    await fetchWithAuth("/api/logout", { method: "POST" })
     localStorage.removeItem("memberName")
     localStorage.removeItem("accessToken")
     login_btn.style.display = "block";

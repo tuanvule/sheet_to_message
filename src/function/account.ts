@@ -40,11 +40,35 @@ export interface ChangePassFormat {
 }
 
 export class AccountHandler {
-    public async GetAccount(userId: string): Promise<StoredAccount| null > {
-        const firebase = FirebaseAdminControler.getInstance();
-        const account: StoredAccount | null = await firebase.getDocument("User",userId)
+    private hashPassword(password: string): string {
+        const salt = crypto.randomBytes(16).toString('hex');
+        const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+        return `scrypt$${salt}$${derived}`;
+    }
 
-        return account
+    private verifyPassword(password: string, storedPassword: string): boolean {
+        if (!storedPassword) return false;
+        if (storedPassword.startsWith('scrypt$')) {
+            const parts = storedPassword.split('$');
+            if (parts.length !== 3) return false;
+            const [, salt, originalHash] = parts;
+            const derived = crypto.scryptSync(password, salt, 64);
+            const originalBuf = Buffer.from(originalHash, 'hex');
+            if (derived.length !== originalBuf.length) return false;
+            return crypto.timingSafeEqual(derived, originalBuf);
+        }
+        // Fallback for legacy plaintext passwords in Firestore
+        const a = Buffer.from(password);
+        const b = Buffer.from(storedPassword);
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+
+    public async GetAccount(userId: string): Promise<Omit<StoredAccount, 'password'> | null> {
+        const firebase = FirebaseAdminControler.getInstance();
+        const account: StoredAccount | null = await firebase.getDocument("User", userId);
+        if (!account) return null;
+        const { password: _password, ...safeAccount } = account;
+        return safeAccount;
     }
 
     public async LoginAsMember(joinCode: string, memberName: string): Promise<Status> {
@@ -70,19 +94,24 @@ export class AccountHandler {
 
     public async LoginAsAdmin(email: string, password: string): Promise<Status> {
         const firebase = FirebaseAdminControler.getInstance();
-        const sessionController = SessionController.GetInstance();
         try {
             const accounts: StoredAccount[] = await firebase.queryDocuments("User", 
                 ref => ref.where("email", "==", email)
-                          .where("password", "==", password)
             );
             
-            // check if account is not exit
-            if(accounts.length === 0) return { isSuccess: false, userId: "", role: "", userName: "", memberName: ""}
+            if(accounts.length === 0) return { isSuccess: false, userId: "", role: "", userName: "", memberName: ""};
 
             const account: StoredAccount = accounts[0];
+            if (!this.verifyPassword(password, account.password)) {
+                return { isSuccess: false, userId: "", role: "", userName: "", memberName: ""};
+            }
 
-            // const sessionId = await sessionController.CreateSession(account.id, "admin");
+            // Upgrade legacy plaintext password to scrypt hash on successful login
+            if (!account.password.startsWith('scrypt$')) {
+                await firebase.updateDocument("User", account.id, {
+                    password: this.hashPassword(password)
+                });
+            }
 
             return { isSuccess: true, userId: account.id, role: "admin", userName: account.userName, memberName: "" };
         } catch(err) {
@@ -111,28 +140,38 @@ export class AccountHandler {
     //     }
     // }
 
-    public async CreateAccount(userName: string, email: string, password: string = "") {
+    public async CreateAccount(userName: string, email: string, password: string = ""): Promise<{ created: boolean; reason?: string; userId?: string }> {
 
         function generateUniqueString() {
-            const timePart = Date.now().toString(36); // thời gian hiện tại, dạng base36
-            const randomPart = Math.random().toString(36).substring(2, 10); // random base36 (8 ký tự)
+            const timePart = Date.now().toString(36);
+            const randomPart = crypto.randomBytes(5).toString('hex');
             return timePart + randomPart;
         }
         const firebase = FirebaseAdminControler.getInstance();
         try {
+            const existingByEmail = await firebase.queryDocuments<StoredAccount>("User", ref => ref.where("email", "==", email));
+            if (existingByEmail.length > 0) {
+                return { created: false, reason: "Email already exists" };
+            }
+            const existingByName = await firebase.queryDocuments<StoredAccount>("User", ref => ref.where("userName", "==", userName));
+            if (existingByName.length > 0) {
+                return { created: false, reason: "Username already exists" };
+            }
+
             const newAccount: StoredAccount = {
                 id: '',
                 userName: userName,
                 email: email,
-                password: password,
+                password: this.hashPassword(password),
                 forms: [],
                 joinCode: generateUniqueString()
             }
 
-            await firebase.createDocument("User", newAccount)
+            const userId = await firebase.createDocument("User", newAccount);
+            return { created: true, userId };
         } catch(err) {
-            console.log("login err: ", err);
-            throw err
+            console.log("signup err: ", err);
+            throw err;
         }
     }
 
