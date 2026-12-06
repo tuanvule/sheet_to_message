@@ -60,11 +60,11 @@ export class FirebaseAdminControler {
           },
           token
         }));
-        
+
         const responses = await Promise.all(
           messages.map(message => admin.messaging().send(message))
         );
-        
+
         return responses;
       } else {
         const message = {
@@ -77,7 +77,7 @@ export class FirebaseAdminControler {
           },
           token: deviceToken
         };
-        
+
         return await admin.messaging().send(message);
       }
     } catch (e) {
@@ -100,20 +100,22 @@ export class FirebaseAdminControler {
     }
   }
 
-  public async createDocumentIfNotExists(collection: string, data: any, uniqueField: string): Promise<string>  {
+  public async createDocumentIfNotExists(collection: string, data: any, uniqueField: string): Promise<string> {
     this.checkInitialization();
-  
+
     try {
       const querySnapshot = await this.db!.collection(collection)
-                                .where(uniqueField, "==", data[uniqueField])
-                                .get();
+        .where(uniqueField, "==", data[uniqueField])
+        .where("userName", "==", data["userName"])
+        .where("type", "==", data["type"])
+        .get();
 
       console.log(querySnapshot.empty)
-      if(!querySnapshot.empty) return querySnapshot.docs[0].id;
+      if (!querySnapshot.empty) return querySnapshot.docs[0].id;
       const docRef = await this.db!.collection(collection).add({
         ...data
       });
-  
+
       return docRef.id;
     } catch (error) {
       console.error("Error creating document:", error);
@@ -153,7 +155,7 @@ export class FirebaseAdminControler {
   public async updateMultiDocument(collection: string, docIds: string[], data: any): Promise<void> {
     this.checkInitialization();
     const chunkSize = 500;
-    
+
     try {
       for (let i = 0; i < docIds.length; i += chunkSize) {
         const chunk = docIds.slice(i, i + chunkSize);
@@ -188,7 +190,7 @@ export class FirebaseAdminControler {
   public async deleteMultiDocument(collection: string, docIds: string[]): Promise<void> {
     this.checkInitialization();
     const chunkSize = 500;
-    
+
     try {
       for (let i = 0; i < docIds.length; i += chunkSize) {
         const chunk = docIds.slice(i, i + chunkSize);

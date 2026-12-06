@@ -28,7 +28,7 @@ const PORT = process.env.PORT || 3092;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors({
-  origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me", "http://127.0.0.1:8081"], 
+  origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me", "http://127.0.0.1:8081"],
   credentials: true
 }));
 app.use(cookieParser());
@@ -58,7 +58,7 @@ const JWTAuth = (req: Request, res: Response, next: NextFunction) => {
     console.error("JWT_SECRET is not defined");
     return res.status(500).json({ error: "Internal Server Error" });
   }
-  
+
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err) return res.status(403).json({ error: "Invalid token or token expired" });
 
@@ -70,44 +70,44 @@ const JWTAuth = (req: Request, res: Response, next: NextFunction) => {
 
 // --- Page Routes ---
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public', 'index.html'));
+  res.sendFile(path.join(__dirname, '../public', 'index.html'));
 });
 
 app.get('/admin', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public', 'admin.html'));
+  res.sendFile(path.join(__dirname, '../public', 'admin.html'));
 });
 
 app.get('/login', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public', 'login.html'));
+  res.sendFile(path.join(__dirname, '../public', 'login.html'));
 });
 
 // --- API Routes ---
 app.get('/api/', (req, res) => {
-    res.json({ message: "twt" });
+  res.json({ message: "twt" });
 });
 
 app.post('/api/register-token', JWTAuth, async (req, res) => {
-    const { token, type } = req.body;
-    const userState = res.locals.userState;
-    if (userState) {
-      let firebase = FirebaseAdminControler.getInstance();
-      await firebase.createDocumentIfNotExists("client_token", {
-        token,
-        userName: userState.userName,
-        type: type
-      }, "token");
-      res.json({ message: 'Token registered successfully' });
-    } else {
-      res.status(403).json({ message: "you need login a join with another user" });
-    }
+  const { token, type } = req.body;
+  const userState = res.locals.userState;
+  if (userState) {
+    let firebase = FirebaseAdminControler.getInstance();
+    await firebase.createDocumentIfNotExists("client_token", {
+      token,
+      userName: userState.userName,
+      type: type
+    }, "token");
+    res.json({ message: 'Token registered successfully' });
+  } else {
+    res.status(403).json({ message: "you need login a join with another user" });
+  }
 });
 
 app.get('/api/get-list-token', JWTAuth, async (req, res) => {
-    const userState = res.locals.userState;
-    if (!userState || userState.role !== "admin") {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-    res.send("ok");
+  const userState = res.locals.userState;
+  if (!userState || userState.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+  res.send("ok");
 });
 
 app.post('/api/webhook/:userName', async (req, res) => {
@@ -150,7 +150,7 @@ app.get('/api/get-form-request', JWTAuth, async (req, res) => {
     }
 
     const userAccount: StoredAccount | null = await firebase.getDocument("User", userState.userId);
-    
+
     if (!userAccount) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -162,9 +162,9 @@ app.get('/api/get-form-request', JWTAuth, async (req, res) => {
 
     // Sử dụng Promise.all chạy song song tối ưu hiệu năng tốt hơn
     await Promise.all(userAccount.forms.map(async ({ formId, formName }) => {
-      const requestData = await firebase.queryDocuments("form_request", ref => 
+      const requestData = await firebase.queryDocuments("form_request", ref =>
         ref.where("formId", "==", formId)
-           .where("is_handled", "==", false)
+          .where("is_handled", "==", false)
       );
 
       if (requestData && requestData.length > 0) {
@@ -189,7 +189,7 @@ app.get('/api/get-handled-request', JWTAuth, async (req, res) => {
     }
 
     const userAccount: StoredAccount | null = await firebase.getDocument("User", userState.userId);
-    
+
     if (!userAccount) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -200,9 +200,9 @@ app.get('/api/get-handled-request', JWTAuth, async (req, res) => {
     };
 
     await Promise.all(userAccount.forms.map(async ({ formId, formName }) => {
-      const requestData = await firebase.queryDocuments("form_request", ref => 
+      const requestData = await firebase.queryDocuments("form_request", ref =>
         ref.where("formId", "==", formId)
-           .where("is_handled", "==", true)
+          .where("is_handled", "==", true)
       );
 
       if (requestData && requestData.length > 0) {
@@ -243,7 +243,7 @@ app.post("/api/processing_notify", JWTAuth, async (req, res) => {
       } else {
         return res.status(400).json({ message: "Invalid action_type" });
       }
-      
+
       res.status(200).json();
     } else {
       res.status(403).json({ message: "Bạn chưa có tài khoản" });
@@ -264,7 +264,7 @@ app.post('/api/refresh_token', async (req, res) => {
     const JWT_SECRET = process.env.JWT_SECRET;
     const REFRESH_SECRET = process.env.REFRESH_SECRET;
     if (!(JWT_SECRET && REFRESH_SECRET)) throw new Error("JWT_SECRET or REFRESH_SECRET is not defined in environment variables.");
-    
+
     jwt.verify(refreshToken, REFRESH_SECRET, (err: any, decoded: any) => {
       if (err) {
         return res.status(403).json({ message: "Refresh Token không hợp lệ hoặc đã hết hạn" });
@@ -295,13 +295,13 @@ app.post('/api/login', async (req, res) => {
       const JWT_SECRET = process.env.JWT_SECRET;
       const REFRESH_SECRET = process.env.REFRESH_SECRET;
       if (!(JWT_SECRET && REFRESH_SECRET)) throw new Error("JWT_SECRET or REFRESH_SECRET is not defined.");
-      
+
       const accessToken = jwt.sign(status, JWT_SECRET, { expiresIn: "1d" });
       const refreshToken = jwt.sign(status, REFRESH_SECRET, { expiresIn: "7d" });
-      
+
       res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: true, 
+        secure: true,
         sameSite: "strict",
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
@@ -329,13 +329,13 @@ app.post('/api/login_as_member', async (req, res) => {
       const JWT_SECRET = process.env.JWT_SECRET;
       const REFRESH_SECRET = process.env.REFRESH_SECRET;
       if (!(JWT_SECRET && REFRESH_SECRET)) throw new Error("JWT_SECRET or REFRESH_SECRET is not defined.");
-      
+
       const accessToken = jwt.sign(status, JWT_SECRET, { expiresIn: "1d" });
       const refreshToken = jwt.sign(status, REFRESH_SECRET, { expiresIn: "7d" });
-      
+
       res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: true, 
+        secure: true,
         sameSite: "strict",
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
@@ -422,7 +422,7 @@ app.get("/api/create_new_form", JWTAuth, async (req, res) => {
   if (userState.role === "admin") {
     try {
       const response = await accountHandler.CreateForm(userState.userId);
-      res.json({newForm: response});
+      res.json({ newForm: response });
     } catch (err) {
       res.status(500).json({ message: "Internal server error" });
     }
@@ -487,43 +487,43 @@ app.post("/api/save_form_config", JWTAuth, async (req, res) => {
 })();
 
 // =========================================================================
-    // Giữ nguyên các phần code tạm thời chưa sử dụng (Commented Code Area)
-    // =========================================================================
+// Giữ nguyên các phần code tạm thời chưa sử dụng (Commented Code Area)
+// =========================================================================
 
-    //     /****bỏ qua****/
+//     /****bỏ qua****/
 
-    // Initialize Sheet Controller 
-    // let sheetController = SheetController.getInstance();
-    // await sheetController.initialize({
-    //   keyFile: "key.json",
-    //   sheetID: "18TVGscW2Syp7fkB_uYE8Tx_GirQVGmaaj6hZ7-MCMH4"
-    // });
-    // console.log("Sheet controller initialized");
+// Initialize Sheet Controller
+// let sheetController = SheetController.getInstance();
+// await sheetController.initialize({
+//   keyFile: "key.json",
+//   sheetID: "18TVGscW2Syp7fkB_uYE8Tx_GirQVGmaaj6hZ7-MCMH4"
+// });
+// console.log("Sheet controller initialized");
 
-    // let sheetData = await sheetController.getRawData("test");
-    // console.log(sheetData)
+// let sheetData = await sheetController.getRawData("test");
+// console.log(sheetData)
 
-    //     const emailService = EmailServices.getInstance();
-    //     emailService.initialize({
-    //       service: 'Hotmail',
-    //       user: '',
-    //       password: '' // Use app password for Gmail
-    //     });
+//     const emailService = EmailServices.getInstance();
+//     emailService.initialize({
+//       service: 'Hotmail',
+//       user: '',
+//       password: '' // Use app password for Gmail
+//     });
 
-    //     // Send an email
-    //     async function sendWelcomeEmail(userEmail: string, userName: string) {
-    //       try {
-    //         await emailService.sendEmail({
-    //           to: userEmail,
-    //           subject: 'Welcome to Our Service',
-    //           text: `Hello ${userName}, welcome to our service!`,
-    //           html: `<h1>Welcome ${userName}!</h1><p>We're glad to have you with us.</p>`
-    //         });
-    //         console.log('Welcome email sent successfully');
-    //       } catch (error) {
-    //         console.error('Failed to send welcome email:', error);
-    //       }
-    //     }
+//     // Send an email
+//     async function sendWelcomeEmail(userEmail: string, userName: string) {
+//       try {
+//         await emailService.sendEmail({
+//           to: userEmail,
+//           subject: 'Welcome to Our Service',
+//           text: `Hello ${userName}, welcome to our service!`,
+//           html: `<h1>Welcome ${userName}!</h1><p>We're glad to have you with us.</p>`
+//         });
+//         console.log('Welcome email sent successfully');
+//       } catch (error) {
+//         console.error('Failed to send welcome email:', error);
+//       }
+//     }
 
-    // // Usage example
-    // sendWelcomeEmail('A@A.A', 'A');
+// // Usage example
+// sendWelcomeEmail('A@A.A', 'A');

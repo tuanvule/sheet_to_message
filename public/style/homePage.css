@@ -1,9 +1,9 @@
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    list-style: none;
-    text-decoration: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  list-style: none;
+  text-decoration: none;
 }
 
 body {
@@ -14,9 +14,15 @@ body {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
+
 .register_box {
   background: #ffffff;
   border-radius: 18px;
@@ -27,9 +33,11 @@ body {
   text-align: center;
   transition: box-shadow 0.3s;
 }
+
 .register_box:hover {
   box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.22);
 }
+
 .register_box .title {
   font-size: 2rem;
   font-weight: 600;
@@ -37,6 +45,7 @@ body {
   margin-bottom: 1.2rem;
   letter-spacing: 1px;
 }
+
 #btn-getPerm {
   background: linear-gradient(90deg, #1a237e 0%, #64b5f6 100%);
   color: #ffffff;
@@ -47,14 +56,16 @@ body {
   font-weight: 600;
   cursor: pointer;
   margin-bottom: 1.2rem;
-  box-shadow: 0 2px 8px rgba(31,38,135,0.08);
+  box-shadow: 0 2px 8px rgba(31, 38, 135, 0.08);
   /* transition: all 0.2s linear; */
   transition: 0.2s linear;
 }
+
 #btn-getPerm:hover {
   background: linear-gradient(45deg, #1a237e 0%, #64b5f6 100%);
   transform: translateY(-2px) scale(1.04);
 }
+
 .check_is_support {
   margin-top: 1rem;
   display: flex;
@@ -62,6 +73,7 @@ body {
   justify-content: center;
   gap: 0.7rem;
 }
+
 #support-icon i {
   font-size: 1.5rem;
   color: #1a237e;
@@ -78,10 +90,12 @@ body {
   letter-spacing: 1px;
   font-weight: 600;
 }
+
 .notifications_box {
   max-width: 90%;
   margin: 0 auto 2rem auto;
-  background: #ffffff; /* Màu trắng cho khối thông báo */
+  background: #ffffff;
+  /* Màu trắng cho khối thông báo */
   border-radius: 16px;
   box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.10);
   padding: 1.5rem 1.2rem;
@@ -110,8 +124,7 @@ body {
 
 }
 
-.action-bar-title {
-}
+.action-bar-title {}
 
 .action-bar_btn {
   display: flex;
@@ -122,7 +135,8 @@ body {
   display: flex;
 }
 
-.handled_btn, .delete_btn {
+.handled_btn,
+.delete_btn {
   padding: 10px 20px;
   border: 1px solid;
   border-radius: 6px;
@@ -175,7 +189,7 @@ body {
     background: #007bff;
     color: white;
   }
-  
+
   .delete_btn:hover {
     background: red;
     color: white;
@@ -410,20 +424,26 @@ body {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: #fff; /* Màu trắng cho bảng */
+  background: #fff;
+  /* Màu trắng cho bảng */
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.10);
   font-size: 1rem;
 }
-.notification_table th, .notification_table td {
+
+.notification_table th,
+.notification_table td {
   padding: 0.85rem 1rem;
   text-align: left;
   vertical-align: middle;
 }
+
 .notification_table thead th {
-  background: #f1f4f9; /* Màu nền cho tiêu đề bảng */
-  color: #003366; /* Màu chữ xanh đậm */
+  background: #f1f4f9;
+  /* Màu nền cho tiêu đề bảng */
+  color: #003366;
+  /* Màu chữ xanh đậm */
   font-weight: 600;
   border-bottom: 2px solid #d9e2ef;
   font-size: 1.05rem;
@@ -442,18 +462,21 @@ body {
   transition: all 0.1s;
   cursor: pointer;
 }
+
 .notification_table-row:hover {
-  background: #eaf3ff; /* Màu nền khi hover */
+  background: #eaf3ff;
+  /* Màu nền khi hover */
 }
 
 .notification_table-row.checked:hover {
-  background: rgba(67, 195, 66, 0.5); /* Màu nền khi hover */
+  background: rgba(67, 195, 66, 0.5);
+  /* Màu nền khi hover */
 }
 
 /* Navbar */
 .navbar {
   /* display: flex; */
-  display : block;
+  display: block;
   justify-content: space-between;
   align-items: center;
   height: 60px;
@@ -462,7 +485,7 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: fixed;
   top: 0;
-  left: 198px; 
+  left: 198px;
   width: 100%;
   z-index: 1050;
 }
@@ -528,18 +551,21 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 200px; /* Fixed width for the sidebar */
-  height: 100%; /* Full height */
+  width: 200px;
+  /* Fixed width for the sidebar */
+  height: 100%;
+  /* Full height */
   background-color: #2f66d4;
   color: #ffffff;
   padding: 1.5rem;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
   z-index: 1100;
-  
+
 }
 
 .sidebar_title {
-  font-size: 1.25rem;         /* Giảm kích thước chữ cho vừa vặn */
+  font-size: 1.25rem;
+  /* Giảm kích thước chữ cho vừa vặn */
   font-weight: 600;
   margin-bottom: 0;
   white-space: nowrap;
@@ -547,7 +573,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;               /* Chiều cao vừa phải cho chữ */
+  height: 40px;
+  /* Chiều cao vừa phải cho chữ */
   letter-spacing: 0.5px;
   color: #fff;
   padding-left: 22px;
@@ -557,7 +584,8 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;               /* Đúng với chiều rộng sidebar */
+  width: 100%;
+  /* Đúng với chiều rộng sidebar */
   height: 60px;
   display: flex;
   align-items: center;
@@ -615,24 +643,26 @@ body {
 }
 
 .sidebar_heading {
-    height: 60px; /* Chiều cao của thanh tiêu đề */
-    width: 198px;
+  height: 60px;
+  /* Chiều cao của thanh tiêu đề */
+  width: 198px;
 }
 
 .sidebar_heading button {
-    color: #ffffff;
-    margin-right: 10px; /* Khoảng cách giữa nút và tiêu đề */
-    padding-left: 10px;
+  color: #ffffff;
+  margin-right: 10px;
+  /* Khoảng cách giữa nút và tiêu đề */
+  padding-left: 10px;
 }
 
-.sidebar_parent > a::after {
+.sidebar_parent>a::after {
   float: right;
   font-size: 0.8em;
   margin-left: 8px;
   transition: transform 0.2s;
 }
 
-.sidebar_parent.open > a::after {
+.sidebar_parent.open>a::after {
   transform: rotate(-180deg);
 }
 
@@ -640,7 +670,7 @@ body {
   max-height: 30vh;
   overflow-y: scroll;
   overflow-x: hidden;
-  transition: max-height 0.3s cubic-bezier(.4,0,.2,1);
+  transition: max-height 0.3s cubic-bezier(.4, 0, .2, 1);
   background: none;
   border-radius: 6px;
   margin-top: 0.3rem;
@@ -650,10 +680,10 @@ body {
 
 .sidebar_parent.open .sidebar_submenu {
   max-height: 500px;
-  transition: max-height 0.4s cubic-bezier(.4,0,.2,1);
+  transition: max-height 0.4s cubic-bezier(.4, 0, .2, 1);
 }
 
-.sidebar_submenu li{
+.sidebar_submenu li {
   font-size: 1rem;
   color: #bbdefb;
   padding: 0.3rem 0.8rem;
@@ -670,7 +700,7 @@ body {
 
 /* Áp dụng cho các thẻ <a> trong menu sidebar */
 .sidebar_menu li a,
-.sidebar_submenu li{
+.sidebar_submenu li {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -684,23 +714,27 @@ body {
 /* Hiệu ứng khi rê chuột */
 .sidebar_menu li a:hover,
 .sidebar_submenu li:hover {
-  background-color: rgba(255, 255, 255, 0.1);  /* Nền hơi trắng mờ */
+  background-color: rgba(255, 255, 255, 0.1);
+  /* Nền hơi trắng mờ */
   color: #fff;
-  transform: translateX(4px); /* Lướt nhẹ sang phải */
-  width: 100%; /* Đảm bảo thẻ <a> chiếm toàn bộ chiều rộng */
+  transform: translateX(4px);
+  /* Lướt nhẹ sang phải */
+  width: 100%;
+  /* Đảm bảo thẻ <a> chiếm toàn bộ chiều rộng */
   height: auto;
 }
 
 .sidebar_menu li.active a {
-  background-color: rgba(255, 255, 255, 0.2); 
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .notifications_parent.active a {
-  background-color: rgba(255, 255, 255, 0.2); 
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .notifications_parent.active .notifications_submenu_item.active {
-  background-color: #3756a4;  /* Tông xanh đậm */
+  background-color: #3756a4;
+  /* Tông xanh đậm */
   border-radius: 8px;
   padding-left: 10px;
   transition: 0.5s ease;
@@ -712,7 +746,8 @@ body {
 } */
 
 .sidebar_submenu li:hover {
-  background-color: #2b57c5;  /* Tông xanh đậm */
+  background-color: #2b57c5;
+  /* Tông xanh đậm */
   border-radius: 8px;
   padding-left: 10px;
   transition: 0.5s ease;
@@ -738,8 +773,10 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: fixed;
   top: 0;
-  left: 200px; /* Đẩy navbar sang trái 100px so với sidebar 250px -> còn 150px */
-  width: calc(100% - 200px); /* Điều chỉnh chiều rộng cho phù hợp */
+  left: 200px;
+  /* Đẩy navbar sang trái 100px so với sidebar 250px -> còn 150px */
+  width: calc(100% - 200px);
+  /* Điều chỉnh chiều rộng cho phù hợp */
   z-index: 1050;
 }
 
@@ -767,13 +804,16 @@ body {
   display: flex;
 }
 
-.navbar_btns-login, .navbar_btns-logout, .navbar_btns-signup {
+.navbar_btns-login,
+.navbar_btns-logout,
+.navbar_btns-signup {
   padding: 10px 20px;
   margin-left: 10px;
   font-weight: bold;
   border-radius: 100000px;
   cursor: pointer;
 }
+
 .navbar_btns-login {
   background-color: #007bff;
   color: white;
@@ -803,6 +843,10 @@ body {
   display: block;
 }
 
+.page.home_page.active {
+  display: grid;
+  place-items: center;
+}
 
 .notification_mobile_item {
   display: none;
@@ -849,8 +893,10 @@ body {
 
 .notification_table th,
 .notification_table td {
-  text-align: left;       /* Căn trái toàn bộ */
-  padding-left: 20px;     /* Thêm khoảng cách bên trái nếu cần */
+  text-align: left;
+  /* Căn trái toàn bộ */
+  padding-left: 20px;
+  /* Thêm khoảng cách bên trái nếu cần */
 }
 
 .notification_table-heading {
@@ -869,8 +915,10 @@ body {
 /* Áp dụng cho các trình duyệt dựa trên Webkit (Chrome, Edge, Safari, Opera) */
 
 ::-webkit-scrollbar {
-  width: 6px;               /* Độ rộng của thanh cuộn dọc */
-  height: 6px;              /* Độ cao của thanh cuộn ngang (nếu có) */
+  width: 6px;
+  /* Độ rộng của thanh cuộn dọc */
+  height: 6px;
+  /* Độ cao của thanh cuộn ngang (nếu có) */
 }
 
 /* Vùng nền của thanh cuộn (Track) */
@@ -881,12 +929,13 @@ body {
 
 ::-webkit-scrollbar-thumb {
   /* Thay vì màu xanh, ta dùng màu trắng mờ (opacity 30%) để nổi bật trên nền sidebar xanh */
-  background: rgba(255, 255, 255, 0.3); 
+  background: rgba(255, 255, 255, 0.3);
   border-radius: 20px;
-  border: 2px solid transparent; /* Tạo khoảng trống nhỏ xung quanh */
+  border: 2px solid transparent;
+  /* Tạo khoảng trống nhỏ xung quanh */
 }
 
 ::-webkit-scrollbar-thumb:hover {
   /* Khi rê chuột vào thì thanh cuộn sáng trắng lên rõ hơn */
-  background: rgba(255, 255, 255, 0.6); 
+  background: rgba(255, 255, 255, 0.6);
 }

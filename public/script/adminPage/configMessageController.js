@@ -22,13 +22,13 @@ export const configMessageController = {
     },
 
     LoadForm(form_data) {
-        if(form_data) {
+        if (form_data) {
             document.getElementById('fields-area').innerHTML = ""
             this.headers = []
             this.sheetHeader = []
             this.form = form_data
             this.originForm = form_data
-            
+
             // this.config = {...form_data.config}
             // this.fieldCount = this.config.convertedHeader.fixedHeader.length
             // this.convertedHeader = this.config.convertedHeader
@@ -78,7 +78,7 @@ export const configMessageController = {
         show_message_btn.onclick = () => {
             this.ShowExampleMessage()
         }
-        
+
         const fetch_header_btn = $(".fetch_header_btn")
         fetch_header_btn.onclick = () => this.fetchHeaders()
 
@@ -117,11 +117,11 @@ export const configMessageController = {
     fetchHeaders() {
         const sheetId = document.getElementById('sheet-id').value.trim();
         const sheetName = document.getElementById('sheet-name').value.trim();
-
         if (!sheetId || !sheetName) {
             alert('Vui lòng nhập đủ Spreadsheet ID và Sheet name');
             return;
         }
+        console.log("ádas")
 
         const that = this
 
@@ -131,8 +131,12 @@ export const configMessageController = {
                 return res.text();
             })
             .then(text => {
-                const json = JSON.parse(text.substring(47).slice(0, -2));
-                this.headers = json.table.cols.map(c => c.label).filter(Boolean);
+                console.log(text)
+                const data = JSON.parse(text.substring(47).slice(0, -2));
+                this.headers = data.table.cols.map(c => c.label).filter(Boolean);
+                if (this.headers.length === 0) {
+                    this.headers = data.table.rows[0].c.map(c => c.v).filter(Boolean);
+                }
                 this.headers.forEach(() => that.addField());
                 this.form.config.sheetHeader = this.headers;
                 this.UpdateAllSelects();
@@ -152,7 +156,7 @@ export const configMessageController = {
     addHeader() {
         const input = document.getElementById('header-input');
         const value = input.value.trim();
-        if(value && !this.headers.includes(value)) {
+        if (value && !this.headers.includes(value)) {
             this.form.config.sheetHeader.push(value);
             this.UpdateAllSelects();
         }
@@ -205,9 +209,9 @@ export const configMessageController = {
     UpdateFieldRange() {
         const fieldRangeElements = $$(".field-range")
         const rangeList = Array.from(fieldRangeElements).map(ele => ele.value)
-        const newLaybelHeader = this.form.config.convertedHeader.laybelHeader.map((obj,i) => {
+        const newLaybelHeader = this.form.config.convertedHeader.laybelHeader.map((obj, i) => {
             const { laybel, key, _ } = obj
-            return { laybel, key, range: rangeList[i]}
+            return { laybel, key, range: rangeList[i] }
         })
     },
 
@@ -242,7 +246,7 @@ export const configMessageController = {
         const fields = $$('.field-item');
         const sampleData = {}; // Dữ liệu mẫu
         this.headers.forEach(h => sampleData[h] = h + " demo");
-        
+
         let html = `
             <div class="message-box">
                 <div class="fixed-item">
@@ -251,7 +255,7 @@ export const configMessageController = {
                 </div>
                 <div class="message-content_list hidden">
         `;
-        
+
         fields.forEach(field => {
             const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
             const header = field.querySelector('.field-header').value;
@@ -259,7 +263,7 @@ export const configMessageController = {
             html += `<div class="message-item"><strong>${label}:</strong> ${value}</div>`;
         });
         html += `</div></div>`;
-        
+
         document.getElementById('message-display').innerHTML = html;
     },
 
@@ -271,12 +275,12 @@ export const configMessageController = {
             <div class="message-box-mobile">
                 <input hidden type="checkbox" id="detail_btn_1">
                 <div class="message-mobile-header">
-                  <div class="message-mobile-name">user name</div>
+                  <div class="message-mobile-name">dd/mm/yy</div>
                   <div class="message-mobile-status">Hạng mục</div>
                 </div>
                 <div class="message-mobile-details">
         `;
-        
+
         fields.forEach((field, i) => {
             const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
             const header = field.querySelector('.field-header').value;
@@ -285,7 +289,7 @@ export const configMessageController = {
                     <div class="label">${label}</div>
                     <input hidden type="checkbox" name="" id="row_${i}">
                     <div tabindex="0" class="value">
-                      <label for="row_${i}" class="default_value ${i===0 && "need_extend"}">${label + " demo"}</label>
+                      <label for="row_${i}" class="default_value ${i === 0 && "need_extend"}">${label + " demo"}</label>
                       <div class="extend_value">${label + " demo" + " mở rộng"}</div>
                     </div>
                 </div>`;
@@ -296,7 +300,7 @@ export const configMessageController = {
                                 <button class="isHandled-button">Đánh dấu</button>
                             </div>
                         </div>`;
-        
+
         document.getElementById('message-display-mobile').innerHTML = htmlMobile;
 
         this.HandleEvent();
@@ -311,18 +315,18 @@ export const configMessageController = {
         <div class="message_list">
           <ul class="message_title">
             ${fields.map(field => {
-                const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
-                const range = escapeHTML(field.querySelector('.field-range').value || "20%");
-                return `<li class="message_title-item" style="width: ${range}">${label}</li>`
-            }).join("")}
+            const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
+            const range = escapeHTML(field.querySelector('.field-range').value || "20%");
+            return `<li class="message_title-item" style="width: ${range}">${label}</li>`
+        }).join("")}
           </ul>
           <ul class="message_list_content">
             <li class="message_item">
                 ${fields.map(field => {
-                    const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
-                    const range = escapeHTML(field.querySelector('.field-range').value || "20%");
-                    return `<div class="message_item_value" style="width: ${range}">${"demo " + label}</div>`
-                }).join("")}
+            const label = escapeHTML(field.querySelector('.field-label').value || 'No label');
+            const range = escapeHTML(field.querySelector('.field-range').value || "20%");
+            return `<div class="message_item_value" style="width: ${range}">${"demo " + label}</div>`
+        }).join("")}
             </li>
           </ul>
         </div>`
@@ -332,7 +336,7 @@ export const configMessageController = {
     },
 
     ShowExampleMessage() {
-        switch(this.form.config.messageType) {
+        switch (this.form.config.messageType) {
             case "message":
                 // this.RenderMessageType()
                 this.RenderListType()
