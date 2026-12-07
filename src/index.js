@@ -153,7 +153,7 @@ app.post('/api/webhook/:userName', (req, res) => __awaiter(void 0, void 0, void 
             return res.status(404).json({ error: "User or form not found" });
         }
         yield firebase.createDocument("form_request", { submitData: info, userName, formId, is_handled: false, is_deleting: false, history: [] });
-        yield pushMessaging.update({ title: `Có báo cáo từ học sinh`, body: `` }, userName);
+        yield pushMessaging.update({ title: `Có báo cáo từ `, body: `` }, userName);
         res.send("ok");
     }
     catch (err) {

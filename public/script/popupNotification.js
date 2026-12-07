@@ -253,19 +253,19 @@ export const popupNotification = {
         */
 
         // Box hiển thị kết quả (Ẩn mặc định)
-        const resultBox = document.createElement('div');
-        resultBox.className = 'result-box';
+        // const resultBox = document.createElement('div');
+        // resultBox.className = 'result-box';
 
-        const resultLabel = document.createElement('div');
-        resultLabel.style.fontWeight = 'bold';
-        resultLabel.textContent = 'Ghi chú của bạn:';
-        
-        const finalNote = document.createElement('div');
-        finalNote.className = 'final-note-text';
+        // const resultLabel = document.createElement('div');
+        // resultLabel.style.fontWeight = 'bold';
+        // resultLabel.textContent = 'Ghi chú của bạn:';
 
-        resultBox.appendChild(resultLabel);
-        resultBox.appendChild(finalNote);
-        container.appendChild(resultBox);
+        // const finalNote = document.createElement('div');
+        // finalNote.className = 'final-note-text';
+
+        // resultBox.appendChild(resultLabel);
+        // resultBox.appendChild(finalNote);
+        // container.appendChild(resultBox);
 
         // MODAL OVERLAY
         const modalOverlay = document.createElement('div');
@@ -295,7 +295,7 @@ export const popupNotification = {
 
         const btnSave = document.createElement('button');
         btnSave.className = 'btn btn-save';
-        
+
         const textSave = document.createElement('span');
         textSave.style.color = '#fff';
         textSave.style.fontWeight = 'bold';
@@ -317,7 +317,7 @@ export const popupNotification = {
     },
 
     Init(type) {
-        switch(type) {
+        switch (type) {
             case "getPerm":
                 this.AddGetPermNotificationThemplate()
                 break
@@ -327,7 +327,7 @@ export const popupNotification = {
             case "NOTE":
                 this.AddNoteActionThemplate()
                 break
-            default: 
+            default:
                 this.AddDefaultNotificationThemplate()
                 this.GetElement()
                 break
@@ -340,8 +340,8 @@ export const popupNotification = {
         document.addEventListener("keydown", this._escHandler);
     },
 
-    ShowGetPermSatus(status, token="") {
-        if(!this.popupNotification) this.Init("getPerm")
+    ShowGetPermSatus(status, token = "") {
+        if (!this.popupNotification) this.Init("getPerm")
         switch (status) {
             case "success":
                 this.Success("thành công")
@@ -393,20 +393,20 @@ export const popupNotification = {
     Loading(message = "") {
         this.popupNotification.style.display = "grid"
         this.popupNotification_result.className = "popupNotification_result loading"
-        if(message) {
+        if (message) {
             this.ShowMessage(message)
         }
     },
 
     Success(message = "") {
         this.popupNotification_result.className = "popupNotification_result success"
-        if(message) this.ShowMessage(message)
+        if (message) this.ShowMessage(message)
     },
 
     Fail(message = "") {
         this.popupNotification_result.className = "popupNotification_result fail"
         // this.ShowMessage("Get Perm Fail")
-        if(message) this.ShowMessage(message)
+        if (message) this.ShowMessage(message)
     },
 
     Show_token(token) {
