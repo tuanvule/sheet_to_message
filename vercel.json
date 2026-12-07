@@ -29,6 +29,10 @@
       "dest": "src/index.ts"
     },
     {
+      "src": "/contact",
+      "dest": "src/index.ts"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "src/index.ts"
     },

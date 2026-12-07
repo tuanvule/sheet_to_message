@@ -22,12 +22,13 @@ body {
     top: 1rem;
     right: 1rem;
     display: flex;
-    background: rgba(255, 255, 255, 0.2);
+    /* background: rgba(255, 255, 255, 0.2);
     border-radius: 4px;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 8px;
+    padding: 8px; */
+    z-index: 1000;
 }
 
 .home_page_btn {
@@ -35,8 +36,20 @@ body {
     height: 40px;
     display: grid;
     place-content: center;
+    background: linear-gradient(90deg, #464c95 0%, #3c69c3 100%);
+    /* color: #ffffff; */
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease;
     margin: 0 4px;
     cursor: pointer;
+}
+
+
+.home_page_btn a {
+    color: #fff;
 }
 
 /* Container chính - Layout 2 cột */
@@ -71,17 +84,22 @@ body {
     left: -50%;
     width: 200%;
     height: 200%;
-    background: linear-gradient(45deg, 
-        transparent, 
-        rgba(255, 255, 255, 0.1), 
-        transparent);
+    background: linear-gradient(45deg,
+            transparent,
+            rgba(255, 255, 255, 0.1),
+            transparent);
     animation: shimmer 3s infinite;
     pointer-events: none;
 }
 
 @keyframes shimmer {
-    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
 }
 
 .image-container {
@@ -189,6 +207,7 @@ body {
         opacity: 0;
         transform: translateY(10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -349,26 +368,26 @@ body {
         flex-direction: column;
         max-width: 500px;
     }
-    
+
     .left-section {
         padding: 30px;
         min-height: 300px;
     }
-    
+
     .character-image {
         max-width: 280px;
         max-height: 280px;
         padding: 20px;
     }
-    
+
     .character-image:hover {
         transform: scale(1.05) rotate(1deg);
     }
-    
+
     .right-section {
         padding: 40px 30px;
     }
-    
+
     .form-header h1 {
         font-size: 28px;
     }
@@ -378,20 +397,20 @@ body {
     body {
         padding: 10px;
     }
-    
+
     .right-section {
         padding: 30px 20px;
     }
-    
+
     .form-header h1 {
         font-size: 24px;
     }
-    
+
     .form-group input {
         padding: 14px 16px;
         font-size: 16px;
     }
-    
+
     .btn-submit,
     .btn-secondary {
         padding: 14px;
@@ -422,8 +441,13 @@ body {
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 /* Hiệu ứng cho input khi có lỗi */

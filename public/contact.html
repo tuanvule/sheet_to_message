@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liên hệ - NHH Notify</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/nhh512.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/style/contactPage.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <img src="/nhh192.png" alt="Logo NHH Notify" width="32" height="32">
+      <span>NHH Notify</span>
+    </a>
+    <nav class="topbar-nav" aria-label="Điều hướng">
+      <a href="/" class="nav-link nav-link-primary"><i class="fa-solid fa-house"></i> Trang chủ</a>
+      <!-- <a href="/login" class="nav-link nav-link-primary">Đăng nhập</a> -->
+    </nav>
+  </header>
+
+  <main class="contact-wrapper">
+    <section class="contact-card" aria-labelledby="contact-heading">
+      <!-- Cột ảnh CLB: thay src bằng ảnh CLB của bạn nếu muốn -->
+      <div class="club-media">
+        <img src="/itclub_logo.png" alt="Ảnh Câu lạc bộ IT Club NHH" class="club-image" width="360" height="360"
+          decoding="async">
+        <div class="club-badge">CLB Lập Trình</div>
+      </div>
+
+      <!-- Cột thông tin liên hệ -->
+      <div class="club-info">
+        <h1 id="contact-heading">Liên hệ với chúng tôi</h1>
+        <p class="club-desc">
+          Nếu bạn cần hỗ trợ về hệ thống thông báo hoặc muốn kết nối với câu lạc bộ,
+          hãy liên hệ qua các kênh dưới đây.
+        </p>
+
+        <address class="contact-list">
+          <!-- Email -->
+          <div class="contact-item">
+            <div class="contact-icon" aria-hidden="true">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-label">Email</span>
+              <p class="contact-value" id="club-email">
+                itclub.nhh@gmail.com
+                </a>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="club-email" aria-label="Sao chép email">
+              <i class="fa-solid fa-copy"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+
+          <!-- Facebook Page -->
+          <a href="https://www.facebook.com/itclub.nhh" target="_blank" rel="noopener noreferrer"
+            class="contact-item contact-item-link">
+            <div class="contact-icon facebook" aria-hidden="true">
+              <i class="fa-brands fa-facebook-f"></i>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-label">Facebook Page</span>
+              <span class="contact-value">NHH IT Club</span>
+            </div>
+            <span class="external-icon" aria-hidden="true">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </span>
+          </a>
+
+          <!-- Địa điểm -->
+          <div class="contact-item">
+            <div class="contact-icon location" aria-hidden="true">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="contact-detail">
+              <span class="contact-label">Đơn vị</span>
+              <span class="contact-value">Trường THPT Nguyễn Hữu Huân</span>
+            </div>
+          </div>
+        </address>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (!target) return;
+        const text = target.textContent.trim();
+        const label = btn.querySelector('span');
+        try {
+          await navigator.clipboard.writeText(text);
+          if (label) {
+            label.textContent = 'Đã chép';
+            setTimeout(() => { label.textContent = 'Sao chép'; }, 2000);
+          }
+        } catch (err) {
+          console.error('Copy failed:', err);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

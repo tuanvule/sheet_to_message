@@ -106,6 +106,9 @@ app.get('/admin', (req, res) => {
 app.get('/login', (req, res) => {
     res.sendFile(path_1.default.join(__dirname, '../public', 'login.html'));
 });
+app.get('/contact', (req, res) => {
+    res.sendFile(path_1.default.join(__dirname, '../public', 'contact.html'));
+});
 // --- API Routes ---
 app.get('/api/', (req, res) => {
     res.json({ message: "twt" });
@@ -153,7 +156,8 @@ app.post('/api/webhook/:userName', (req, res) => __awaiter(void 0, void 0, void 
             return res.status(404).json({ error: "User or form not found" });
         }
         yield firebase.createDocument("form_request", { submitData: info, userName, formId, is_handled: false, is_deleting: false, history: [] });
-        yield pushMessaging.update({ title: `Có báo cáo từ `, body: `` }, userName);
+        const formInfo = accounts[0].forms.find(f => f.formId === formId);
+        yield pushMessaging.update({ title: `Có báo cáo mới từ ${formInfo === null || formInfo === void 0 ? void 0 : formInfo.formName}`, body: `` }, userName);
         res.send("ok");
     }
     catch (err) {

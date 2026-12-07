@@ -132,6 +132,10 @@ function HandleChangeMainContent(type) {
         if(!checkUserState()) break
         window.location.href = "/admin"
       break
+
+    case "contactPage":
+        window.location.href = "/contact"
+      break
     
     case "helpPage":
 

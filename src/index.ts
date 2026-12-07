@@ -105,6 +105,10 @@ app.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '../public', 'login.html'));
 });
 
+app.get('/contact', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public', 'contact.html'));
+});
+
 // --- API Routes ---
 app.get('/api/', (req, res) => {
   res.json({ message: "twt" });
