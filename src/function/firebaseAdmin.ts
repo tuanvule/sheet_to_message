@@ -1,4 +1,11 @@
 import * as admin from 'firebase-admin';
+
+
+const INVALID_TOKEN_ERRORS = new Set([
+  'messaging/registration-token-not-registered',
+  'messaging/invalid-registration-token',
+]);
+
 export interface NotificationPayload {
   title: string;
   body: string;
@@ -48,42 +55,82 @@ export class FirebaseAdminControler {
 
   public async sendNotification(payload: NotificationPayload, deviceToken: string | Array<string>) {
     console.log("Sending notification, unreadCount:", payload.unreadCount);
+    const rawTokens = Array.isArray(deviceToken) ? deviceToken : [deviceToken];
+    const tokens = [...new Set(rawTokens.filter(Boolean))];
+
+    if (tokens.length === 0) return null;
+
     try {
-      if (Array.isArray(deviceToken)) {
-        const messages = deviceToken.map(token => ({
-          notification: {
-            title: payload.title,
-            body: payload.body,
-          },
-          data: {
-            unreadCount: `${payload.unreadCount}`
-          },
-          token
-        }));
+      const messages: admin.messaging.Message[] = tokens.map((token) => ({
+        notification: {
+          title: payload.title,
+          body: payload.body,
+        },
+        data: {
+          unreadCount: `${payload.unreadCount}`
+        },
+        token,
+      }));
 
-        const responses = await Promise.all(
-          messages.map(message => admin.messaging().send(message))
-        );
+      // 2. Dùng sendEach thay vì Promise.all để cô lập lỗi của từng token
+      const batchResponse = await admin.messaging().sendEach(messages);
 
-        return responses;
-      } else {
-        const message = {
-          notification: {
-            title: payload.title,
-            body: payload.body,
-          },
-          data: {
-            unreadCount: '0'
-          },
-          token: deviceToken
-        };
+      // 3. Lọc danh sách token chết để dọn dẹp khỏi Firestore
+      const invalidTokens: string[] = [];
 
-        return await admin.messaging().send(message);
+      batchResponse.responses.forEach((resp, idx) => {
+        if (!resp.success && resp.error) {
+          const errorCode = resp.error.code;
+          if (INVALID_TOKEN_ERRORS.has(errorCode)) {
+            invalidTokens.push(tokens[idx]);
+          } else {
+            console.warn(`Lỗi tạm thời với token [${tokens[idx]}]:`, errorCode);
+          }
+        }
+      });
+
+      if (invalidTokens.length > 0) {
+        // Chạy ngầm hoặc await tùy nhu cầu dọn dẹp DB của bạn
+        await this.cleanupInvalidTokens(invalidTokens);
       }
+
+      return batchResponse;
     } catch (e) {
-      console.error("Error sending notification:", e);
-      throw e; // Consider re-throwing for better error handling upstream
+      // Chỉ nhảy vào đây nếu lỗi kết nối mạng tổng hoặc sai cấu hình Firebase Admin SDK
+      console.error("Critical error sending notification:", e);
+      throw e;
     }
+  }
+
+  private async cleanupInvalidTokens(invalidTokens: string[]) {
+    if (!invalidTokens.length) return;
+
+    const db = admin.firestore();
+    const COLLECTION_NAME = 'client_token'; // Thay bằng tên collection của bạn
+    const FIELD_NAME = 'token';         // Thay bằng tên field chứa chuỗi token
+
+    // Firestore giới hạn toán tử 'in' tối đa 30 phần tử mỗi lần query
+    const CHUNK_SIZE = 30;
+
+    for (let i = 0; i < invalidTokens.length; i += CHUNK_SIZE) {
+      const chunk = invalidTokens.slice(i, i + CHUNK_SIZE);
+
+      const snapshot = await db
+        .collection(COLLECTION_NAME)
+        .where(FIELD_NAME, 'in', chunk)
+        .get();
+
+      if (snapshot.empty) continue;
+
+      const batch = db.batch();
+      snapshot.forEach((doc) => {
+        batch.delete(doc.ref);
+      });
+
+      await batch.commit();
+    }
+
+    console.log(`Đã xử lý xong ${invalidTokens.length} token không hợp lệ.`);
   }
 
   public async createDocument(collection: string, data: any): Promise<string> {
