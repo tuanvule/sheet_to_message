@@ -158,8 +158,8 @@ app.post('/api/webhook/:userName', async (req, res) => {
     }
 
     await firebase.createDocument("form_request", { submitData: info, userName, formId, is_handled: false, is_deleting: false, history: [] });
-
-    await pushMessaging.update({ title: `Có báo cáo mới từ ${formId}`, body: `` }, userName);
+    const formInfo = accounts[0].forms.find(f => f.formId === formId);
+    await pushMessaging.update({ title: `Có báo cáo mới từ ${formInfo?.formName}`, body: `` }, userName);
     res.send("ok");
   } catch (err) {
     console.error("webhook request form unknown: ", err);
