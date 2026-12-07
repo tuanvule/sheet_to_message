@@ -1,32 +1,56 @@
+import "dotenv/config";
 import { FirebaseAdminControler } from "./function/firebaseAdmin";
-import { SheetController } from "./function/sheet";
 import { FormRequestHandler } from "./function/formRequestHandler";
 import { SecurityCheck } from "./function/securityCheck";
 
 import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { error } from "console";
 import { AccountHandler, Status, StoredAccount } from "./function/account";
-import { stat } from "fs";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-import * as admin from 'firebase-admin';
-import { WebNotification } from "./function/webNotification";
 import { PushMessaging } from "./function/pushMessaging";
-import { firebase } from "googleapis/build/src/apis/firebase";
-const { Filter } = admin.firestore;
 
-dotenv.config();
+let initPromise: Promise<void> | null = null;
+function ensureFirebaseInitialized(): Promise<void> {
+  if (!initPromise) {
+    initPromise = (async () => {
+      const rawConfig = process.env.FIREBASE_CONFIG_JSON;
+      if (!rawConfig) {
+        throw new Error("FIREBASE_CONFIG_JSON is not defined in environment variables.");
+      }
+      const key = JSON.parse(rawConfig);
+      const firebase = FirebaseAdminControler.getInstance();
+      await firebase.initialize(key);
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
 
-const key = process.env.FIREBASE_CONFIG_JSON ? JSON.parse(process.env.FIREBASE_CONFIG_JSON) : null;
 const app = express();
 const PORT = process.env.PORT || 3092;
 
 // --- Middleware Hệ Thống ---
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use((req: Request, _res: Response, next: NextFunction) => {
+  if (req.body === undefined || req.body === null) {
+    req.body = {};
+  }
+  next();
+});
+app.use('/api', async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    await ensureFirebaseInitialized();
+    next();
+  } catch (err) {
+    console.error("Firebase initialization failed:", err);
+    res.status(500).json({ error: "Service initialization failed" });
+  }
+});
 app.use(cors({
   origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me", "http://127.0.0.1:8081"],
   credentials: true
@@ -88,13 +112,16 @@ app.get('/api/', (req, res) => {
 
 app.post('/api/register-token', JWTAuth, async (req, res) => {
   const { token, type } = req.body;
+  if (typeof token !== "string" || !token.trim() || typeof type !== "string" || !type.trim()) {
+    return res.status(400).json({ message: "Invalid token or type" });
+  }
   const userState = res.locals.userState;
   if (userState) {
     let firebase = FirebaseAdminControler.getInstance();
     await firebase.createDocumentIfNotExists("client_token", {
-      token,
+      token: token.trim(),
       userName: userState.userName,
-      type: type
+      type: type.trim()
     }, "token");
     res.json({ message: 'Token registered successfully' });
   } else {
@@ -155,13 +182,14 @@ app.get('/api/get-form-request', JWTAuth, async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    const forms = Array.isArray(userAccount.forms) ? userAccount.forms : [];
     let return_Data: any = {
-      formConfig: userAccount.forms,
+      formConfig: forms,
       forms_request: {}
     };
 
     // Sử dụng Promise.all chạy song song tối ưu hiệu năng tốt hơn
-    await Promise.all(userAccount.forms.map(async ({ formId, formName }) => {
+    await Promise.all(forms.map(async ({ formId, formName }) => {
       const requestData = await firebase.queryDocuments("form_request", ref =>
         ref.where("formId", "==", formId)
           .where("is_handled", "==", false)
@@ -194,12 +222,13 @@ app.get('/api/get-handled-request', JWTAuth, async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    const forms = Array.isArray(userAccount.forms) ? userAccount.forms : [];
     let return_Data: any = {
-      formConfig: userAccount.forms,
+      formConfig: forms,
       forms_request: {}
     };
 
-    await Promise.all(userAccount.forms.map(async ({ formId, formName }) => {
+    await Promise.all(forms.map(async ({ formId, formName }) => {
       const requestData = await firebase.queryDocuments("form_request", ref =>
         ref.where("formId", "==", formId)
           .where("is_handled", "==", true)
@@ -289,7 +318,12 @@ app.post('/api/refresh_token', async (req, res) => {
 app.post('/api/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    let status: Status = await accountHandler.LoginAsAdmin(email, password);
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+      return res.status(400).json({
+        status: { isSuccess: false, userId: "", role: "", userName: "", memberName: "" }
+      });
+    }
+    let status: Status = await accountHandler.LoginAsAdmin(email.trim(), password);
 
     if (status.isSuccess) {
       const JWT_SECRET = process.env.JWT_SECRET;
@@ -468,23 +502,25 @@ app.post("/api/save_form_config", JWTAuth, async (req, res) => {
 });
 
 // --- Khởi tạo Dịch vụ Async và Start Server ---
-(async () => {
-  try {
-    // Khởi tạo Firebase Admin Controller
-    let firebase = FirebaseAdminControler.getInstance();
-    await firebase.initialize(key);
-    console.log("Firebase controller initialized");
+if (!process.env.VERCEL) {
+  (async () => {
+    try {
+      await ensureFirebaseInitialized();
+      console.log("Firebase controller initialized");
 
-    // Lắng nghe cổng kết nối mạng của Server Express
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT} \n 127.0.0.1:${PORT}`);
-    });
+      // Lắng nghe cổng kết nối mạng của Server Express
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT} \n 127.0.0.1:${PORT}`);
+      });
 
-  } catch (error) {
-    console.error('Initialization error:', error);
-    process.exit(1);
-  }
-})();
+    } catch (error) {
+      console.error('Initialization error:', error);
+      process.exit(1);
+    }
+  })();
+}
+
+export default app;
 
 // =========================================================================
 // Giữ nguyên các phần code tạm thời chưa sử dụng (Commented Code Area)

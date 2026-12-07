@@ -14,9 +14,15 @@ const abstract_1 = require("./abstract");
 const firebaseAdmin_1 = require("./firebaseAdmin");
 // import * as admin from 'firebase-admin';
 const expo_server_sdk_1 = require("expo-server-sdk");
-const expo = new expo_server_sdk_1.Expo({
-    accessToken: process.env.EXPO_ACCESS_TOKEN,
-});
+let expoInstance = null;
+function getExpoClient() {
+    if (!expoInstance) {
+        expoInstance = new expo_server_sdk_1.Expo({
+            accessToken: process.env.EXPO_ACCESS_TOKEN,
+        });
+    }
+    return expoInstance;
+}
 class WebNotification extends abstract_1.Subscriber {
     checkValidNotification(content) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -34,6 +40,7 @@ class WebNotification extends abstract_1.Subscriber {
             const expo_token = tokenCollection.filter(item => item.type === "expo").map(item => item.token);
             // 2. Lấy số lượng tin chưa đọc bằng count()
             const unreadCount = yield firebase.countDocuments("form_request", ref => ref.where("userName", "==", userName).where("is_handled", "==", false));
+            const expo = getExpoClient();
             // 3. Chuẩn bị tin nhắn cho Expo
             const messages = expo_token
                 .filter(token => expo_server_sdk_1.Expo.isExpoPushToken(token))

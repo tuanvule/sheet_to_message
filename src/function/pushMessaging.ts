@@ -3,9 +3,15 @@ import { FirebaseAdminControler, NotificationPayload } from "./firebaseAdmin";
 // import * as admin from 'firebase-admin';
 import { Expo, ExpoPushMessage } from 'expo-server-sdk';
 
-const expo = new Expo({
-  accessToken: process.env.EXPO_ACCESS_TOKEN,
-});
+let expoInstance: Expo | null = null;
+function getExpoClient(): Expo {
+  if (!expoInstance) {
+    expoInstance = new Expo({
+      accessToken: process.env.EXPO_ACCESS_TOKEN,
+    });
+  }
+  return expoInstance;
+}
 
 export class PushMessaging {
 
@@ -33,6 +39,7 @@ export class PushMessaging {
         const unreadCount = await firebase.countDocuments("form_request", ref => ref.where("userName", "==", userName).where("is_handled", "==", false));
         console.log("unreadCount:" + `${unreadCount}`);
 
+        const expo = getExpoClient();
         // 3. Chuẩn bị tin nhắn cho Expo
         const messages: ExpoPushMessage[] = expo_token
             .filter(token => Expo.isExpoPushToken(token))

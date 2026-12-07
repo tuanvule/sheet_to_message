@@ -44,6 +44,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FirebaseAdminControler = void 0;
 const admin = __importStar(require("firebase-admin"));
+const INVALID_TOKEN_ERRORS = new Set([
+    'messaging/registration-token-not-registered',
+    'messaging/invalid-registration-token',
+]);
 class FirebaseAdminControler {
     constructor() {
         this.initialized = false;
@@ -67,11 +71,13 @@ class FirebaseAdminControler {
             if (!key)
                 throw new Error("Missing config for Firebase Controller initialization");
             try {
-                // const serviceAccount = require(key);
-                admin.initializeApp({
-                    credential: admin.credential.cert(key)
-                });
+                if (admin.apps.length === 0) {
+                    admin.initializeApp({
+                        credential: admin.credential.cert(key)
+                    });
+                }
                 this.db = admin.firestore();
+                this.db.settings({ ignoreUndefinedProperties: true });
                 this.initialized = true;
             }
             catch (error) {
@@ -83,39 +89,73 @@ class FirebaseAdminControler {
     sendNotification(payload, deviceToken) {
         return __awaiter(this, void 0, void 0, function* () {
             console.log("Sending notification, unreadCount:", payload.unreadCount);
+            const rawTokens = Array.isArray(deviceToken) ? deviceToken : [deviceToken];
+            const tokens = [...new Set(rawTokens.filter(Boolean))];
+            if (tokens.length === 0)
+                return null;
             try {
-                if (Array.isArray(deviceToken)) {
-                    const messages = deviceToken.map(token => ({
-                        notification: {
-                            title: payload.title,
-                            body: payload.body,
-                        },
-                        data: {
-                            unreadCount: `${payload.unreadCount}`
-                        },
-                        token
-                    }));
-                    const responses = yield Promise.all(messages.map(message => admin.messaging().send(message)));
-                    return responses;
+                const messages = tokens.map((token) => ({
+                    notification: {
+                        title: payload.title,
+                        body: payload.body,
+                    },
+                    data: {
+                        unreadCount: `${payload.unreadCount}`
+                    },
+                    token,
+                }));
+                // 2. Dùng sendEach thay vì Promise.all để cô lập lỗi của từng token
+                const batchResponse = yield admin.messaging().sendEach(messages);
+                // 3. Lọc danh sách token chết để dọn dẹp khỏi Firestore
+                const invalidTokens = [];
+                batchResponse.responses.forEach((resp, idx) => {
+                    if (!resp.success && resp.error) {
+                        const errorCode = resp.error.code;
+                        if (INVALID_TOKEN_ERRORS.has(errorCode)) {
+                            invalidTokens.push(tokens[idx]);
+                        }
+                        else {
+                            console.warn(`Lỗi tạm thời với token [${tokens[idx]}]:`, errorCode);
+                        }
+                    }
+                });
+                if (invalidTokens.length > 0) {
+                    // Chạy ngầm hoặc await tùy nhu cầu dọn dẹp DB của bạn
+                    yield this.cleanupInvalidTokens(invalidTokens);
                 }
-                else {
-                    const message = {
-                        notification: {
-                            title: payload.title,
-                            body: payload.body,
-                        },
-                        data: {
-                            unreadCount: '0'
-                        },
-                        token: deviceToken
-                    };
-                    return yield admin.messaging().send(message);
-                }
+                return batchResponse;
             }
             catch (e) {
-                console.error("Error sending notification:", e);
-                throw e; // Consider re-throwing for better error handling upstream
+                // Chỉ nhảy vào đây nếu lỗi kết nối mạng tổng hoặc sai cấu hình Firebase Admin SDK
+                console.error("Critical error sending notification:", e);
+                throw e;
             }
+        });
+    }
+    cleanupInvalidTokens(invalidTokens) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (!invalidTokens.length)
+                return;
+            const db = admin.firestore();
+            const COLLECTION_NAME = 'client_token'; // Thay bằng tên collection của bạn
+            const FIELD_NAME = 'token'; // Thay bằng tên field chứa chuỗi token
+            // Firestore giới hạn toán tử 'in' tối đa 30 phần tử mỗi lần query
+            const CHUNK_SIZE = 30;
+            for (let i = 0; i < invalidTokens.length; i += CHUNK_SIZE) {
+                const chunk = invalidTokens.slice(i, i + CHUNK_SIZE);
+                const snapshot = yield db
+                    .collection(COLLECTION_NAME)
+                    .where(FIELD_NAME, 'in', chunk)
+                    .get();
+                if (snapshot.empty)
+                    continue;
+                const batch = db.batch();
+                snapshot.forEach((doc) => {
+                    batch.delete(doc.ref);
+                });
+                yield batch.commit();
+            }
+            console.log(`Đã xử lý xong ${invalidTokens.length} token không hợp lệ.`);
         });
     }
     createDocument(collection, data) {
@@ -137,6 +177,8 @@ class FirebaseAdminControler {
             try {
                 const querySnapshot = yield this.db.collection(collection)
                     .where(uniqueField, "==", data[uniqueField])
+                    .where("userName", "==", data["userName"])
+                    .where("type", "==", data["type"])
                     .get();
                 console.log(querySnapshot.empty);
                 if (!querySnapshot.empty)

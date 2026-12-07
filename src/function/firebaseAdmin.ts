@@ -40,12 +40,14 @@ export class FirebaseAdminControler {
     if (!key) throw new Error("Missing config for Firebase Controller initialization");
 
     try {
-      // const serviceAccount = require(key);
-      admin.initializeApp({
-        credential: admin.credential.cert(key)
-      });
+      if (admin.apps.length === 0) {
+        admin.initializeApp({
+          credential: admin.credential.cert(key)
+        });
+      }
 
       this.db = admin.firestore();
+      this.db.settings({ ignoreUndefinedProperties: true });
       this.initialized = true;
     } catch (error) {
       console.error("Error initializing Firebase Admin:", error);

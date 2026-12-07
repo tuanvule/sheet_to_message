@@ -1,37 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -45,6 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+require("dotenv/config");
 const firebaseAdmin_1 = require("./function/firebaseAdmin");
 const formRequestHandler_1 = require("./function/formRequestHandler");
 const securityCheck_1 = require("./function/securityCheck");
@@ -54,17 +22,46 @@ const cors_1 = __importDefault(require("cors"));
 const account_1 = require("./function/account");
 const cookie_parser_1 = __importDefault(require("cookie-parser"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const dotenv_1 = __importDefault(require("dotenv"));
-const admin = __importStar(require("firebase-admin"));
 const pushMessaging_1 = require("./function/pushMessaging");
-const { Filter } = admin.firestore;
-dotenv_1.default.config();
-const key = process.env.FIREBASE_CONFIG_JSON ? JSON.parse(process.env.FIREBASE_CONFIG_JSON) : null;
+let initPromise = null;
+function ensureFirebaseInitialized() {
+    if (!initPromise) {
+        initPromise = (() => __awaiter(this, void 0, void 0, function* () {
+            const rawConfig = process.env.FIREBASE_CONFIG_JSON;
+            if (!rawConfig) {
+                throw new Error("FIREBASE_CONFIG_JSON is not defined in environment variables.");
+            }
+            const key = JSON.parse(rawConfig);
+            const firebase = firebaseAdmin_1.FirebaseAdminControler.getInstance();
+            yield firebase.initialize(key);
+        }))().catch((err) => {
+            initPromise = null;
+            throw err;
+        });
+    }
+    return initPromise;
+}
 const app = (0, express_1.default)();
 const PORT = process.env.PORT || 3092;
 // --- Middleware Hệ Thống ---
 app.use(express_1.default.json());
 app.use(express_1.default.urlencoded({ extended: true }));
+app.use((req, _res, next) => {
+    if (req.body === undefined || req.body === null) {
+        req.body = {};
+    }
+    next();
+});
+app.use('/api', (_req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        yield ensureFirebaseInitialized();
+        next();
+    }
+    catch (err) {
+        console.error("Firebase initialization failed:", err);
+        res.status(500).json({ error: "Service initialization failed" });
+    }
+}));
 app.use((0, cors_1.default)({
     origin: ["https://sheet-to-message.vercel.app", "http://127.0.0.1:5500", "https://csvcnhh.namanhishere.me", "http://127.0.0.1:8081"],
     credentials: true
@@ -115,13 +112,16 @@ app.get('/api/', (req, res) => {
 });
 app.post('/api/register-token', JWTAuth, (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { token, type } = req.body;
+    if (typeof token !== "string" || !token.trim() || typeof type !== "string" || !type.trim()) {
+        return res.status(400).json({ message: "Invalid token or type" });
+    }
     const userState = res.locals.userState;
     if (userState) {
         let firebase = firebaseAdmin_1.FirebaseAdminControler.getInstance();
         yield firebase.createDocumentIfNotExists("client_token", {
-            token,
+            token: token.trim(),
             userName: userState.userName,
-            type: type
+            type: type.trim()
         }, "token");
         res.json({ message: 'Token registered successfully' });
     }
@@ -172,12 +172,13 @@ app.get('/api/get-form-request', JWTAuth, (req, res) => __awaiter(void 0, void 0
         if (!userAccount) {
             return res.status(404).json({ message: "User not found" });
         }
+        const forms = Array.isArray(userAccount.forms) ? userAccount.forms : [];
         let return_Data = {
-            formConfig: userAccount.forms,
+            formConfig: forms,
             forms_request: {}
         };
         // Sử dụng Promise.all chạy song song tối ưu hiệu năng tốt hơn
-        yield Promise.all(userAccount.forms.map((_a) => __awaiter(void 0, [_a], void 0, function* ({ formId, formName }) {
+        yield Promise.all(forms.map((_a) => __awaiter(void 0, [_a], void 0, function* ({ formId, formName }) {
             const requestData = yield firebase.queryDocuments("form_request", ref => ref.where("formId", "==", formId)
                 .where("is_handled", "==", false));
             if (requestData && requestData.length > 0) {
@@ -202,11 +203,12 @@ app.get('/api/get-handled-request', JWTAuth, (req, res) => __awaiter(void 0, voi
         if (!userAccount) {
             return res.status(404).json({ message: "User not found" });
         }
+        const forms = Array.isArray(userAccount.forms) ? userAccount.forms : [];
         let return_Data = {
-            formConfig: userAccount.forms,
+            formConfig: forms,
             forms_request: {}
         };
-        yield Promise.all(userAccount.forms.map((_a) => __awaiter(void 0, [_a], void 0, function* ({ formId, formName }) {
+        yield Promise.all(forms.map((_a) => __awaiter(void 0, [_a], void 0, function* ({ formId, formName }) {
             const requestData = yield firebase.queryDocuments("form_request", ref => ref.where("formId", "==", formId)
                 .where("is_handled", "==", true));
             if (requestData && requestData.length > 0) {
@@ -284,7 +286,12 @@ app.post('/api/refresh_token', (req, res) => __awaiter(void 0, void 0, void 0, f
 app.post('/api/login', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { email, password } = req.body;
-        let status = yield accountHandler.LoginAsAdmin(email, password);
+        if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+            return res.status(400).json({
+                status: { isSuccess: false, userId: "", role: "", userName: "", memberName: "" }
+            });
+        }
+        let status = yield accountHandler.LoginAsAdmin(email.trim(), password);
         if (status.isSuccess) {
             const JWT_SECRET = process.env.JWT_SECRET;
             const REFRESH_SECRET = process.env.REFRESH_SECRET;
@@ -457,27 +464,28 @@ app.post("/api/save_form_config", JWTAuth, (req, res) => __awaiter(void 0, void 
     }
 }));
 // --- Khởi tạo Dịch vụ Async và Start Server ---
-(() => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        // Khởi tạo Firebase Admin Controller
-        let firebase = firebaseAdmin_1.FirebaseAdminControler.getInstance();
-        yield firebase.initialize(key);
-        console.log("Firebase controller initialized");
-        // Lắng nghe cổng kết nối mạng của Server Express
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT} \n 127.0.0.1:${PORT}`);
-        });
-    }
-    catch (error) {
-        console.error('Initialization error:', error);
-        process.exit(1);
-    }
-}))();
+if (!process.env.VERCEL) {
+    (() => __awaiter(void 0, void 0, void 0, function* () {
+        try {
+            yield ensureFirebaseInitialized();
+            console.log("Firebase controller initialized");
+            // Lắng nghe cổng kết nối mạng của Server Express
+            app.listen(PORT, () => {
+                console.log(`Server running on port ${PORT} \n 127.0.0.1:${PORT}`);
+            });
+        }
+        catch (error) {
+            console.error('Initialization error:', error);
+            process.exit(1);
+        }
+    }))();
+}
+exports.default = app;
 // =========================================================================
 // Giữ nguyên các phần code tạm thời chưa sử dụng (Commented Code Area)
 // =========================================================================
 //     /****bỏ qua****/
-// Initialize Sheet Controller 
+// Initialize Sheet Controller
 // let sheetController = SheetController.getInstance();
 // await sheetController.initialize({
 //   keyFile: "key.json",
